@@ -83,7 +83,7 @@ public final class MainActivity extends Activity implements Host {
         dev.ccnc.common.Themes.apply(this);
         dev.ccnc.settings.api.Demo.init(this);   // emulator-only demo data; never on (and nothing changes) on a car build
         Tree tree = Tree.load(this);
-        setupTitle = tree.byId.get(Tree.ROOT).title;   // ccNC LID_1228 "Setup"
+        setupTitle = getString(R.string.setup_title);
         buildEntries(tree);
 
         FrameLayout root = new FrameLayout(this);
@@ -135,7 +135,8 @@ public final class MainActivity extends Activity implements Host {
     private void handleOpen(Intent i) {
         String open = i == null ? null : i.getStringExtra("open");
         if (open != null) for (Entry e : entries) {
-            if (open.equalsIgnoreCase(e.label) || (e.item != null && open.equals(e.item.classId))
+            if (open.equalsIgnoreCase(e.label) || ("launcher".equals(e.special) && "Return to Stock Launcher".equalsIgnoreCase(open))
+                    || (e.item != null && open.equals(e.item.classId))
                     || (e.section != null && open.equals(e.section.classId()))) {
                 openEntry(e, false);
                 int t = i.getIntExtra("tab", -1);
@@ -196,7 +197,7 @@ public final class MainActivity extends Activity implements Host {
                 entries.add(new Entry(n.title, s, null, s != null ? s.icon() : null, null));
             }
         }
-        entries.add(new Entry("Return to Stock Launcher", null, null, null, "launcher"));
+        entries.add(new Entry(getString(R.string.return_to_stock_launcher), null, null, null, "launcher"));
         entries.add(new Entry("NEMESIS", null, null, null, "nemesis"));
     }
 
@@ -330,7 +331,7 @@ public final class MainActivity extends Activity implements Host {
             // Nothing readable for this category on this unit (e.g. emulator, or a stock category ccNC has no
             // section for): say so here. The stock Gen5W screen is never opened.
             c.tab(e.label, new Fn.Build() { @Override public void build(Page p) {
-                p.note("Not available on this unit.");
+                p.note(getString(R.string.not_available_on_unit));
             } });
         }
         cur = e; cat = c; tab = -1;

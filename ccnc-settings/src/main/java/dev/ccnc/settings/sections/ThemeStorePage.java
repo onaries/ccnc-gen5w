@@ -13,6 +13,7 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 
+import dev.ccnc.settings.R;
 import dev.ccnc.settings.api.Fn;
 import dev.ccnc.settings.api.Host;
 import dev.ccnc.settings.api.Page;
@@ -46,8 +47,8 @@ final class ThemeStorePage {
                 fetched = c.getLong(0); refreshing = c.getInt(1) != 0; error = c.getString(2); fresh = c.getInt(3); updates = c.getInt(4);
             }
         } catch (Throwable t) {
-            p.heading("Theme Store");
-            p.value("Needs a newer ccNC Home", null, null);
+            p.heading(ctx.getString(R.string.theme_store));
+            p.value(ctx.getString(R.string.theme_store_needs_home), null, null);
             return;
         } finally { if (c != null) c.close(); }
         if (fetched == 0 && !refreshing && !askedOnce) { askedOnce = true; call(ctx, "store_refresh", null); refreshing = true; }
@@ -56,57 +57,71 @@ final class ThemeStorePage {
         boolean busy = refreshing;
         for (Theme t : list) if (t.state != null && !t.state.startsWith("error")) busy = true;
 
-        p.heading("ccNC Theme Store");
-        final String status = refreshing ? "Checking for themes\u2026"
-                : error != null ? "Couldn't reach the store: " + error
-                : fetched == 0 ? "Connect to Wi-Fi, then check for themes"
-                : (fresh + updates == 0 ? "Everything is up to date" : (fresh > 0 ? fresh + " new" : "") + (fresh > 0 && updates > 0 ? " \u00b7 " : "")
-                   + (updates > 0 ? updates + " update" + (updates == 1 ? "" : "s") : ""));
-        p.value("Check for themes", new Fn.Str() { @Override public String get() { return status; } }, new Fn.Act() {
+        p.heading(ctx.getString(R.string.theme_store_title));
+        final String status = refreshing ? ctx.getString(R.string.theme_store_checking)
+                : error != null ? ctx.getString(R.string.theme_store_unreachable, error)
+                : fetched == 0 ? ctx.getString(R.string.theme_store_connect_wifi)
+                : fresh + updates == 0 ? ctx.getString(R.string.theme_store_up_to_date)
+                : (fresh > 0 ? ctx.getString(R.string.theme_store_new_count, fresh) : "")
+                  + (fresh > 0 && updates > 0 ? " \u00b7 " : "")
+                  + (updates > 0 ? ctx.getResources().getQuantityString(R.plurals.theme_store_update_count, updates, updates) : "");
+        p.value(ctx.getString(R.string.theme_store_check), new Fn.Str() { @Override public String get() { return status; } }, new Fn.Act() {
             @Override public void run(Host h) { call(ctx, "store_refresh", null); poll(h, 600); }
         });
         String brand = dev.ccnc.common.Fonts.brand(ctx);
         for (final Theme t : list) {
             if (t.brands.length() > 0 && !t.brands.contains(brand)) continue; // made for the other brand
-            p.drill(t.name, new Fn.Str() { @Override public String get() { return line(t); } }, new Fn.Build() {
+            p.drill(t.name, new Fn.Str() { @Override public String get() { return line(ctx, t); } }, new Fn.Build() {
                 @Override public void build(Page q) { detail(ctx, q, t.id); }
             });
         }
         if (busy) poll(host, 700);
     }
 
-    private static String line(Theme t) {
-        if (t.state != null) return t.state.startsWith("error") ? "Couldn't install: " + t.state.substring(7) : cap(t.state) + "\u2026";
-        if (t.installed == null) return "by " + t.author + (t.github != null && t.github.length() > 0 ? " (@" + t.github + ")" : "") + " \u00b7 " + mb(t.size);
-        if (newer(t.version, t.installed)) return "Update available: " + t.installed + " \u2192 " + t.version;
-        return "Installed \u00b7 " + t.version;
+    private static String line(Context ctx, Theme t) {
+        if (t.state != null) return t.state.startsWith("error: ")
+                ? ctx.getString(R.string.theme_store_install_error_detail, t.state.substring(7)) : stateLabel(ctx, t.state);
+        if (t.installed == null) return ctx.getString(R.string.theme_store_by_size, author(t), mb(t.size));
+        if (newer(t.version, t.installed)) return ctx.getString(R.string.theme_store_update_available, t.installed, t.version);
+        return ctx.getString(R.string.theme_store_installed, t.version);
+    }
+
+    private static String author(Theme t) {
+        return t.github == null || t.github.isEmpty() ? t.author : t.author + " (@" + t.github + ")";
+    }
+
+    private static String stateLabel(Context ctx, String state) {
+        if (state.startsWith("downloading ")) return ctx.getString(R.string.theme_store_downloading, state.substring(12));
+        if ("installing".equals(state)) return ctx.getString(R.string.theme_store_installing);
+        return cap(state) + "\u2026";
     }
 
     private static void detail(final Context ctx, Page q, final String id) {
         Theme t = null;
         for (Theme x : themes(ctx)) if (x.id.equals(id)) t = x;
-        if (t == null) { q.value("This theme is no longer in the store", null, null); return; }
+        if (t == null) { q.value(ctx.getString(R.string.theme_store_missing), null, null); return; }
         final Theme th = t;
         Bitmap prev = preview(ctx, id);
         if (prev != null) q.guideImage(rounded(prev)); // on the right, beside the details
         q.value(th.name, new Fn.Str() { @Override public String get() { return th.description; } }, null);
-        q.value("Author", new Fn.Str() { @Override public String get() {
-            return th.github == null || th.github.length() == 0 ? th.author : th.author + " (@" + th.github + ")"; } }, null);
-        q.value("Version", new Fn.Str() { @Override public String get() {
-            return th.installed == null ? th.version : th.installed.equals(th.version) ? th.version + " (installed)" : th.installed + " installed, " + th.version + " available"; } }, null);
-        q.value("Download size", new Fn.Str() { @Override public String get() { return mb(th.size); } }, null);
+        q.value(ctx.getString(R.string.theme_store_author), new Fn.Str() { @Override public String get() { return author(th); } }, null);
+        q.value(ctx.getString(R.string.theme_store_version), new Fn.Str() { @Override public String get() {
+            return th.installed == null ? th.version : th.installed.equals(th.version)
+                    ? ctx.getString(R.string.theme_store_installed_version, th.version)
+                    : ctx.getString(R.string.theme_store_available_version, th.installed, th.version); } }, null);
+        q.value(ctx.getString(R.string.theme_store_download_size), new Fn.Str() { @Override public String get() { return mb(th.size); } }, null);
         if (th.state != null) {
-            q.value(th.state.startsWith("error") ? "Couldn't install" : cap(th.state) + "\u2026",
-                    new Fn.Str() { @Override public String get() { return th.state.startsWith("error") ? th.state.substring(7) : null; } }, null);
+            q.value(th.state.startsWith("error") ? ctx.getString(R.string.theme_store_install_error) : stateLabel(ctx, th.state),
+                    new Fn.Str() { @Override public String get() { return th.state.startsWith("error: ") ? th.state.substring(7) : null; } }, null);
             if (!th.state.startsWith("error")) { poll(q.host(), 500); return; }
         }
         if (th.installed == null || newer(th.version, th.installed)) {
-            q.button(th.installed == null ? "Install" : "Update", new Fn.Act() {
+            q.button(ctx.getString(th.installed == null ? R.string.theme_store_install : R.string.theme_store_update), new Fn.Act() {
                 @Override public void run(Host h) { call(ctx, "store_install", id); poll(h, 300); }
             });
         }
         if (th.installed != null) {
-            q.button("Use this theme", new Fn.Act() {
+            q.button(ctx.getString(R.string.theme_store_apply), new Fn.Act() {
                 @Override public void run(Host h) {
                     try {
                         ContentValues v = new ContentValues();
@@ -118,7 +133,7 @@ final class ThemeStorePage {
                     h.refresh();
                 }
             });
-            q.button("Remove", new Fn.Act() {
+            q.button(ctx.getString(R.string.theme_store_remove), new Fn.Act() {
                 @Override public void run(Host h) { call(ctx, "store_remove", id); poll(h, 400); }
             });
         }

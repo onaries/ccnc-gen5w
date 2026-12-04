@@ -114,7 +114,7 @@ final class AppRepo {
             Icons.Kind kind;
             String art;
             if (card != null) {
-                label = card.label;
+                label = card.label(ctx);
                 kind = card.kind;
                 art = card.icon;
             } else {
@@ -212,7 +212,7 @@ final class AppRepo {
         Intent i = new Intent(Intent.ACTION_MAIN).setComponent(cn);
         if (pm.resolveActivity(i, 0) == null) return;
         if (!withHidden && hidden.contains(Curated.PROJECTION_SETTINGS)) return;
-        Entry e = new Entry(cn, "Phone Projection", Icons.Kind.PROJECTION,
+        Entry e = new Entry(cn, ctx.getString(R.string.card_phone_projection), Icons.Kind.PROJECTION,
                 Projection.logo(ctx, Curated.PROJECTION_SETTINGS));
         e.art = dev.ccnc.common.Art.icon(ctx, "pp");
 
@@ -237,7 +237,7 @@ final class AppRepo {
         }
         ComponentName cn = ComponentName.unflattenFromString(Curated.WEATHER_KEY);
         if (!withHidden && hidden.contains(Curated.WEATHER_KEY)) return;
-        Entry e = new Entry(cn, "Weather", Icons.Kind.WEATHER, null);
+        Entry e = new Entry(cn, ctx.getString(R.string.card_weather), Icons.Kind.WEATHER, null);
         e.art = dev.ccnc.common.Art.icon(ctx, "weather");
         e.broadcast = new Intent(Curated.WEATHER_SHORTCUT);
         out.add(e);
