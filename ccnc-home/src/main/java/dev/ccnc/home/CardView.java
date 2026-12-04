@@ -318,7 +318,7 @@ final class CardView extends View {
         hint.setTextSize(Math.min(15f * dp, w * 0.085f));
         hint.setColor(eye.getColor());
         hint.setTypeface(title.getTypeface());
-        String s = "Tap to Show";
+        String s = getContext().getString(R.string.card_tap_to_show);
         c.drawText(s, cx - hint.measureText(s) / 2f, h * 0.93f, hint);
     }
 

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_app_name">Settings</string>
+    <string name="setup_title">Setup</string>
+    <string name="return_to_stock_launcher">Return to Stock Launcher</string>
+    <string name="not_available_on_unit">Not available on this unit.</string>
+    <string name="ccnc_theme">ccNC Theme</string>
+    <string name="theme_auto">Auto (Day 7:00–19:00, ccNC Nebula at night)</string>
+    <string name="theme_by_author">%1$s · by %2$s</string>
+    <string name="theme_store">Theme Store</string>
+    <string name="accent_colour">Accent Colour</string>
+    <string-array name="accent_names">
+        <item>Theme default</item><item>Cyan</item><item>Sky</item><item>Green</item><item>Yellow</item>
+        <item>Orange</item><item>Red</item><item>Pink</item><item>Violet</item>
+    </string-array>
+    <string name="theme_store_title">ccNC Theme Store</string>
+    <string name="theme_store_needs_home">Needs a newer ccNC Home</string>
+    <string name="theme_store_checking">Checking for themes…</string>
+    <string name="theme_store_unreachable">Couldn\'t reach the store: %1$s</string>
+    <string name="theme_store_connect_wifi">Connect to Wi-Fi, then check for themes</string>
+    <string name="theme_store_up_to_date">Everything is up to date</string>
+    <string name="theme_store_new_count">%1$d new</string>
+    <plurals name="theme_store_update_count">
+        <item quantity="one">%1$d update</item>
+        <item quantity="other">%1$d updates</item>
+    </plurals>
+    <string name="theme_store_check">Check for themes</string>
+    <string name="theme_store_install_error">Couldn\'t install</string>
+    <string name="theme_store_install_error_detail">Couldn\'t install: %1$s</string>
+    <string name="theme_store_downloading">Downloading %1$s…</string>
+    <string name="theme_store_installing">Installing…</string>
+    <string name="theme_store_by_size">by %1$s · %2$s</string>
+    <string name="theme_store_update_available">Update available: %1$s → %2$s</string>
+    <string name="theme_store_installed">Installed · %1$s</string>
+    <string name="theme_store_missing">This theme is no longer in the store</string>
+    <string name="theme_store_author">Author</string>
+    <string name="theme_store_version">Version</string>
+    <string name="theme_store_installed_version">%1$s (installed)</string>
+    <string name="theme_store_available_version">%1$s installed, %2$s available</string>
+    <string name="theme_store_download_size">Download size</string>
+    <string name="theme_store_install">Install</string>
+    <string name="theme_store_update">Update</string>
+    <string name="theme_store_apply">Use this theme</string>
+    <string name="theme_store_remove">Remove</string>
+    <string-array name="korean_labels" />
+</resources>

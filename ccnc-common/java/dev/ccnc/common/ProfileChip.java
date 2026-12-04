@@ -39,7 +39,7 @@ public final class ProfileChip extends View implements Profiles.Listener {
         ring.setStrokeWidth(1.5f * dp);
         setClickable(true);
         setSoundEffectsEnabled(false);
-        setContentDescription("Profile");
+        setContentDescription(korean() ? "프로필" : "Profile");
         setOnClickListener(new OnClickListener() { @Override public void onClick(View v) { Chrome.beep(a); open(a); } });
     }
 
@@ -56,7 +56,7 @@ public final class ProfileChip extends View implements Profiles.Listener {
 
     /** Width it wants: photo + gap + name, capped. */
     @Override protected void onMeasure(int wSpec, int hSpec) {
-        int w = (int) (40 * dp + 10 * dp + Math.min(160 * dp, name.measureText(label.isEmpty() ? "Driver 1" : label)) + 16 * dp);
+        int w = (int) (40 * dp + 10 * dp + Math.min(160 * dp, name.measureText(displayName(label.isEmpty() ? "Driver 1" : label))) + 16 * dp);
         setMeasuredDimension(resolveSize(w, wSpec), resolveSize((int) (48 * dp), hSpec));
     }
 
@@ -94,6 +94,15 @@ public final class ProfileChip extends View implements Profiles.Listener {
 
     @Override public void setPressed(boolean p) { super.setPressed(p); invalidate(); }
 
+    private boolean korean() { return "ko".equals(getResources().getConfiguration().locale.getLanguage()); }
+
+    private String displayName(String n) {
+        if (!korean()) return n;
+        if ("Guest".equals(n)) return "게스트";
+        if ("Driver 1".equals(n) || "Driver 2".equals(n)) return "운전자 " + n.charAt(n.length() - 1);
+        return n;
+    }
+
     @Override protected void onDraw(Canvas c) {
         float h = getHeight(), cy = h / 2f, d = Math.min(36 * dp, h - 4 * dp), cx = 4 * dp + d / 2f;
         name.setTextSize(h < 40 * dp ? 14 * dp : 17 * dp);   // the slim status strip (Climate) is 32 dp tall
@@ -126,6 +135,6 @@ public final class ProfileChip extends View implements Profiles.Listener {
         name.setTextAlign(Paint.Align.LEFT);
         name.setColor(Palette.TEXT);
         float x = cx + d / 2f + 10 * dp, avail = getWidth() - x - 8 * dp;
-        c.drawText(TextUtils.ellipsize(label, new android.text.TextPaint(name), avail, TextUtils.TruncateAt.END).toString(), x, cy + 6 * dp, name);
+        c.drawText(TextUtils.ellipsize(displayName(label), new android.text.TextPaint(name), avail, TextUtils.TruncateAt.END).toString(), x, cy + 6 * dp, name);
     }
 }

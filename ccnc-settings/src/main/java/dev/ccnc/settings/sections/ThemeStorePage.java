@@ -13,6 +13,7 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 
+import dev.ccnc.settings.R;
 import dev.ccnc.settings.api.Fn;
 import dev.ccnc.settings.api.Host;
 import dev.ccnc.settings.api.Page;

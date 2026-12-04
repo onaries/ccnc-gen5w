@@ -133,14 +133,14 @@ final class ChromeViews {
             date.setAlpha(ca); time.setAlpha(ca); ampm.setAlpha(ca); bt.setAlpha(ca);
 
             Date now = new Date();
-            Locale loc = Locale.getDefault();
-            String d = new SimpleDateFormat("EEE, MMM", loc).format(now) + ". " + new SimpleDateFormat("d", loc).format(now);
+            Locale loc = getResources().getConfiguration().locale;
+            String d = dev.ccnc.common.Chrome.shortDate(now, loc);
             float base = 44f * dp;
             c.drawText(d, w / 2, base, date);
 
             boolean h24 = DateFormat.is24HourFormat(getContext());
             String t = new SimpleDateFormat(h24 ? "H:mm" : "h:mm", loc).format(now);
-            String ap = h24 ? "" : new SimpleDateFormat("a", Locale.US).format(now).toUpperCase(Locale.US);
+            String ap = h24 ? "" : dev.ccnc.common.Chrome.period(now, loc);
             float right = w - 40f * dp;
             float apW = ap.isEmpty() ? 0 : ampm.measureText(ap) + 3f * dp;
             float tW = time.measureText(t);

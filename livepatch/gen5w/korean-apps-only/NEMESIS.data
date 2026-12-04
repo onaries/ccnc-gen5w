@@ -1,0 +1,16 @@
+[nemesis]
+version=1.1
+id=ccnc.gen5w.ko.nq5
+name=ccNC Gen5W 2.0.7 Korean (NQ5)
+type=application
+package-version=2.0.7
+short-desc=10 ccNC apps, no EV/PHEV or system patches
+os=NQ5.KOR.S5W_M.V039.001.260902
+models=NQ5
+depends=usb-handler@>=1.17.1,!ccnc.gen5w,!ccnc.gen5w.ko.apps,!ccnc.apps,!ccnc.home,!ccnc.volume,!ccnc.sideosd,!ccnc.climatebtn,!ccnc.welcome
+preinstall=scripts/install.sh
+preuninstall=scripts/uninstall.sh
+
+[app.0]
+kind=sh
+path=bin/open.sh

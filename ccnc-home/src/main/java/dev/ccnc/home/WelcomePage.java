@@ -86,11 +86,12 @@ final class WelcomePage extends View {
     private String npTitle, npArtist;
     private Bitmap npArt;
     private android.graphics.BitmapShader npShader;
-    private String phoneTitle = "Phone", phoneLine = "", phoneName;
+    private String phoneTitle, phoneLine = "", phoneName;
 
     WelcomePage(Context c, Typeface bold, Typeface regular, Listener listener) {
         super(c);
         this.listener = listener;
+        phoneTitle = c.getString(R.string.card_phone);
         dp = c.getResources().getDisplayMetrics().density;
         greet.setTypeface(regular);
         clock.setTypeface(regular);
@@ -215,9 +216,11 @@ final class WelcomePage extends View {
         Date now = new Date();
         Locale loc = Locale.getDefault();
         int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
-        String g = hour < 5 ? "Good night" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+        Context context = getContext();
+        String g = context.getString(hour < 5 ? R.string.welcome_night : hour < 12 ? R.string.welcome_morning
+                : hour < 18 ? R.string.welcome_afternoon : R.string.welcome_evening);
         String who = driver != null ? driver : owner(phoneName);
-        if (who != null) g += ", " + who;
+        if (who != null) g = context.getString(R.string.welcome_named_greeting, g, who);
         greet.setTextSize(30f * dp);
         fit(greet, g, leftW);
         c.drawText(TextUtils.ellipsize(g, greet, leftW, TextUtils.TruncateAt.END).toString(), side, h * 0.22f, greet);
@@ -229,11 +232,12 @@ final class WelcomePage extends View {
         c.drawText(tm, side - 4f * dp, clockBase, clock);
         if (!h24) {
             ampm.setTextSize(26f * dp);
-            String ap = new SimpleDateFormat("a", Locale.US).format(now).toUpperCase(Locale.US);
+            Locale periodLocale = "ko".equals(loc.getLanguage()) ? loc : Locale.US;
+            String ap = new SimpleDateFormat("a", periodLocale).format(now).toUpperCase(periodLocale);
             c.drawText(ap, side + clock.measureText(tm) + 8f * dp, clockBase, ampm);
         }
         date.setTextSize(24f * dp);
-        String d = new SimpleDateFormat("EEEE, MMMM d", loc).format(now);
+        String d = new SimpleDateFormat(context.getString(R.string.welcome_date_format), loc).format(now);
         c.drawText(TextUtils.ellipsize(d, date, leftW, TextUtils.TruncateAt.END).toString(), side, h * 0.82f, date);
 
         for (int i = 0; i < 2; i++) {
@@ -255,7 +259,7 @@ final class WelcomePage extends View {
             c.drawBitmap(weatherIcon, null, tmp, bmp);
         }
         title.setTextSize(22f * dp);
-        c.drawText("Weather", b.left + pad, b.top + pad + icon + 34f * dp, title);
+        c.drawText(getContext().getString(R.string.card_weather), b.left + pad, b.top + pad + icon + 34f * dp, title);
         big.setTextSize(64f * dp);
         String tv = temp.isEmpty() ? "--" : temp;
         fit(big, tv, avail);
@@ -271,7 +275,7 @@ final class WelcomePage extends View {
         Bitmap ic = dev.ccnc.common.Art.icon(getContext(), "ev");
         if (ic != null && !boxPicture) { tmp.set(b.left + pad, b.top + pad, b.left + pad + icon, b.top + pad + icon); c.drawBitmap(ic, null, tmp, bmp); }
         title.setTextSize(22f * dp);
-        c.drawText("Battery", b.left + pad, b.top + pad + icon + 34f * dp, title);
+        c.drawText(getContext().getString(R.string.welcome_battery), b.left + pad, b.top + pad + icon + 34f * dp, title);
         big.setTextSize(64f * dp);
         String sv = evSoc < 0 ? "--" : evSoc + "%";
         fit(big, sv, avail);
@@ -287,7 +291,9 @@ final class WelcomePage extends View {
             c.drawRoundRect(tmp, 3f * dp, 3f * dp, f);
         }
         sub.setTextSize(18f * dp);
-        line(c, evRange < 0 ? "Range --" : "Range " + evRange + (evKm ? " km" : " mi"), b.left + pad, b.bottom - pad, avail);
+        String range = evRange < 0 ? getContext().getString(R.string.welcome_range_unknown)
+                : getContext().getString(R.string.welcome_range, evRange, evKm ? "km" : "mi");
+        line(c, range, b.left + pad, b.bottom - pad, avail);
     }
 
     /** Any app: its picture and name. */
@@ -304,7 +310,7 @@ final class WelcomePage extends View {
             appIcon[i].draw(c);
         }
         title.setTextSize(26f * dp);
-        String l = appLabel[i].isEmpty() ? "App" : appLabel[i];
+        String l = appLabel[i].isEmpty() ? getContext().getString(R.string.welcome_app) : appLabel[i];
         fit(title, l, avail);
         title.setTextAlign(Paint.Align.CENTER);
         c.drawText(TextUtils.ellipsize(l, title, avail, TextUtils.TruncateAt.END).toString(), cx, b.bottom - pad - 10f * dp, title);

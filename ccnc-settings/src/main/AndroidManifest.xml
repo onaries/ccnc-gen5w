@@ -28,7 +28,7 @@
     <uses-permission android:name="com.hkmc.permission.WRITE_MODE" />
 
     <application android:name="dev.ccnc.common.CcncApp"
-        android:label="Settings"
+        android:label="@string/settings_app_name"
         android:icon="@drawable/ic_launcher"
         android:theme="@style/SettingsTheme"
         android:hardwareAccelerated="true"
@@ -40,7 +40,7 @@
             android:stateNotNeeded="true"
             android:excludeFromRecents="true"
             android:screenOrientation="landscape"
-            android:configChanges="mcc|mnc|orientation|screenSize|keyboardHidden|keyboard|navigation|locale|layoutDirection|uiMode">
+            android:configChanges="mcc|mnc|orientation|screenSize|keyboardHidden|keyboard|navigation|layoutDirection|uiMode">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

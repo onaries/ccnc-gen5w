@@ -38,6 +38,16 @@ public final class Chrome {
 
     private Chrome() {}
 
+    public static String shortDate(Date date, Locale locale) {
+        if ("ko".equals(locale.getLanguage())) return new SimpleDateFormat("M월 d일 EEE", locale).format(date);
+        return new SimpleDateFormat("EEE, MMM", locale).format(date) + ". " + new SimpleDateFormat("d", locale).format(date);
+    }
+
+    public static String period(Date date, Locale locale) {
+        Locale display = "ko".equals(locale.getLanguage()) ? locale : Locale.US;
+        return new SimpleDateFormat("a", display).format(date).toUpperCase(display);
+    }
+
     private static final String HOME_PKG = "dev.ccnc.home", MEDIA_PKG = "dev.ccnc.media";
     private static final String OVERLAY_TAG = "ccnc-chrome-media";
 
@@ -528,8 +538,8 @@ public final class Chrome {
             date.setColor(col); time.setColor(col); ampm.setColor(col); bt.setColor(col);
             float w = getWidth(), base = getHeight() / 2f + 8 * dp;
             Date now = new Date();
-            Locale loc = Locale.getDefault();
-            String ds = new SimpleDateFormat("EEE, MMM", loc).format(now) + ". " + new SimpleDateFormat("d", loc).format(now);
+            Locale loc = getResources().getConfiguration().locale;
+            String ds = shortDate(now, loc);
             // The date steps aside whenever the left side (title, breadcrumb, tags) reaches into its space, so a long
             // sub-menu title never runs into it.
             float half = date.measureText(ds) / 2f + 24 * dp, leftEnd = 0;
@@ -540,7 +550,7 @@ public final class Chrome {
             if (showDate && leftEnd < w / 2f - half) c.drawText(ds, w / 2f, base, date);
             boolean h24 = DateFormat.is24HourFormat(getContext());
             String t = new SimpleDateFormat(h24 ? "H:mm" : "h:mm", loc).format(now);
-            String ap = h24 ? "" : new SimpleDateFormat("a", Locale.US).format(now).toUpperCase(Locale.US);
+            String ap = h24 ? "" : period(now, loc);
             float right = w - 24f * dp;
             float apW = ap.isEmpty() ? 0 : ampm.measureText(ap) + 3f * dp;
             float tW = time.measureText(t);

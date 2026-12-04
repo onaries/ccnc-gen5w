@@ -25,6 +25,7 @@ public final class Fonts {
     public static final int NUMERIC_SEMIBOLD = 4;
 
     private static Typeface[] faces = new Typeface[5];
+    private static final Typeface[] koreanFaces = new Typeface[3];
     private static String loadedBrand;
 
     private Fonts() {}
@@ -125,7 +126,15 @@ public final class Fonts {
     }
 
     /** ccNC's own face for the car's brand (never a pack's). */
-    static Typeface brandFace(Context c, int which) {
+    static synchronized Typeface brandFace(Context c, int which) {
+        if (which <= BOLD && "ko".equals(c.getResources().getConfiguration().locale.getLanguage())) {
+            Typeface t = koreanFaces[which];
+            if (t == null) {
+                t = fromAsset(c, "fonts/ko/" + (which == REGULAR ? "NanumGothic.ttf" : "NanumGothicBold.ttf"));
+                if (t != null) koreanFaces[which] = t;
+            }
+            if (t != null) return t;
+        }
         Typeface t = fromAsset(c, "fonts/" + brand(c) + "/" + NAMES[which]);
         if (t == null) {
             if (which == BOLD) t = Typeface.create("sans-serif", Typeface.BOLD);

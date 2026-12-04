@@ -2,6 +2,7 @@ package dev.ccnc.settings.sections;
 
 import android.content.Context;
 
+import dev.ccnc.settings.R;
 import dev.ccnc.settings.api.Category;
 import dev.ccnc.settings.api.Fn;
 import dev.ccnc.settings.api.Page;
@@ -41,7 +42,7 @@ public final class ThemeSection extends Section {
         final Context ctx = c.context();
         // Built-in themes, then installed theme packs made for this car's brand ("Name \u00b7 by Author").
         java.util.List<String> idl = new java.util.ArrayList<String>(), nl = new java.util.ArrayList<String>();
-        idl.add("auto"); nl.add("Auto (Day 7:00\u201319:00, ccNC Nebula at night)");
+        idl.add("auto"); nl.add(ctx.getString(R.string.theme_auto));
         for (dev.ccnc.common.Themes.T t : dev.ccnc.common.Themes.ALL) {
             if (t == dev.ccnc.common.Themes.HYUNDAI && dev.ccnc.common.Fonts.kia()) continue; // brand theme
             idl.add(t.id); nl.add(t.name);
@@ -49,10 +50,10 @@ public final class ThemeSection extends Section {
         for (dev.ccnc.common.ThemePacks.Pack p : dev.ccnc.common.ThemePacks.all(ctx)) {
             if (!p.fits(ctx)) continue;
             idl.add(p.theme.id);
-            nl.add(p.name + (p.author.length() > 0 ? " \u00b7 by " + p.author : ""));
+            nl.add(p.author.isEmpty() ? p.name : ctx.getString(R.string.theme_by_author, p.name, p.author));
         }
         final String[] ids = idl.toArray(new String[0]), names = nl.toArray(new String[0]);
-        c.tab("ccNC Theme", new dev.ccnc.settings.api.Fn.Build() {
+        c.tab(ctx.getString(R.string.ccnc_theme), new dev.ccnc.settings.api.Fn.Build() {
             @Override public void build(dev.ccnc.settings.api.Page p) {
                 p.radios(names, new dev.ccnc.settings.api.Fn.Int() {
                     @Override public int get() {
@@ -102,7 +103,7 @@ public final class ThemeSection extends Section {
         });
         c.tab("Accent Colour", new dev.ccnc.settings.api.Fn.Build() {
             @Override public void build(dev.ccnc.settings.api.Page p) {
-                p.radios(dev.ccnc.common.Themes.ACCENT_NAMES, new dev.ccnc.settings.api.Fn.Int() {
+                p.radios(ctx.getResources().getStringArray(R.array.accent_names), new dev.ccnc.settings.api.Fn.Int() {
                     @Override public int get() {
                         int cur = homeInt(ctx, "accent");
                         for (int i = 0; i < dev.ccnc.common.Themes.ACCENTS.length; i++) if (dev.ccnc.common.Themes.ACCENTS[i] == cur) return i;
