@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Exact display labels from the English menu tree and Gen5W resource fallbacks. -->
+    <string-array name="korean_labels">
+        <item>Demo|데모</item>
+        <item>Vehicle|차량</item>
+        <item>EV|전기차</item>
+        <item>Navigation|내비게이션</item>
+        <item>Sound|사운드</item>
+        <item>Bluetooth|블루투스</item>
+        <item>Device Connections|기기 연결</item>
+        <item>User Profile|사용자 프로필</item>
+        <item>Voice Recognition|음성 인식</item>
+        <item>Theme/Layout|테마 / 레이아웃</item>
+        <item>Screen Layout|화면 구성</item>
+        <item>Screen Theme/Layout|화면 테마 / 구성</item>
+        <item>Display|디스플레이</item>
+        <item>Button|버튼</item>
+        <item>Buttons|버튼</item>
+        <item>Data/Network|데이터 / 네트워크</item>
+        <item>General|일반</item>
+        <item>Cluster/Head-Up Display|계기판 / 헤드업 디스플레이</item>
+        <item>Premium Sound|프리미엄 사운드</item>
+        <item>Start-up Maximum Volume Limit|시동 시 최대 음량 제한</item>
+        <item>Start-up Volume Limit|시동 시 음량 제한</item>
+        <item>Dynamic Speed Compensation|차속 연동 음량</item>
+        <item>Position|음향 위치</item>
+        <item>Tone|음색</item>
+        <item>Treble|고음</item>
+        <item>Bass|저음</item>
+        <item>Midrange|중음</item>
+        <item>Guidance|안내</item>
+        <item>Guidance Volumes|안내 음량</item>
+        <item>Navigation Guidance During Calls|통화 중 내비게이션 안내</item>
+        <item>Navigation Volume Priority|내비게이션 안내 우선</item>
+        <item>Mute Navigation Guidance|내비게이션 안내 음소거</item>
+        <item>Active Sound Design|액티브 사운드 디자인</item>
+        <item>Radio Noise|라디오 잡음</item>
+        <item>Driver Assistance|운전자 보조</item>
+        <item>Brightness|밝기</item>
+        <item>Automatically Adjust Brightness|밝기 자동 조절</item>
+        <item>Blue Light Filter|블루라이트 차단</item>
+        <item>Use Blue Light Filter|블루라이트 차단 사용</item>
+        <item>Warmer|더 따뜻하게</item>
+        <item>Automatic|자동</item>
+        <item>User-Set Time|사용자 지정 시간</item>
+        <item>Software Info/Update|소프트웨어 정보 / 업데이트</item>
+        <item>System Info|시스템 정보</item>
+        <item>Date &amp; Time|날짜 및 시간</item>
+        <item>Set Time Automatically|시간 자동 설정</item>
+        <item>Time Format|시간 형식</item>
+        <item>24 Hr|24시간</item>
+        <item>12 Hr|12시간</item>
+        <item>Daylight Saving Time|서머타임</item>
+        <item>Time Zone|시간대</item>
+        <item>Language|언어</item>
+        <item>Units|단위</item>
+        <item>Media Options|미디어 옵션</item>
+        <item>Screen Saver|화면 보호기</item>
+        <item>Cluster Theme Selection|계기판 테마 선택</item>
+        <item>Display Themes|디스플레이 테마</item>
+        <item>Custom Button ☆ (Navigation)|사용자 설정 버튼 ☆ (내비게이션)</item>
+        <item>Custom Button ☆ (Audio)|사용자 설정 버튼 ☆ (오디오)</item>
+        <item>Custom Button ★ (Steering Wheel)|사용자 설정 버튼 ★ (스티어링 휠)</item>
+        <item>Bluetooth Audio|블루투스 오디오</item>
+        <item>Phone|전화</item>
+        <item>MODE Button|MODE 버튼</item>
+        <item>Lock Rear Controls|뒷좌석 조작 잠금</item>
+        <item>Unlock Rear Controls|뒷좌석 조작 잠금 해제</item>
+        <item>VOL/TUNE Knobs|음량 / 선국 노브</item>
+        <item>Volume Knob|음량 노브</item>
+        <item>Left N Button(Steering Wheel)|왼쪽 N 버튼 (스티어링 휠)</item>
+        <item>Right N Button(Steering Wheel)|오른쪽 N 버튼 (스티어링 휠)</item>
+        <item>[∧]/[∨] Buttons  (Steering Wheel)|[∧]/[∨] 버튼 (스티어링 휠)</item>
+        <item>Security|보안</item>
+        <item>Change User|사용자 변경</item>
+        <item>Message Notification|메시지 알림</item>
+        <item>Bluetooth Connections|블루투스 연결</item>
+        <item>Bluetooth System Information|블루투스 시스템 정보</item>
+        <item>Vehicle Name|차량 이름</item>
+        <item>Phone Projection|폰 프로젝션</item>
+        <item>Android Auto Options|Android Auto 옵션</item>
+        <item>Enable Android Auto|Android Auto 사용</item>
+        <item>Apple CarPlay Options|Apple CarPlay 옵션</item>
+        <item>Wi-Fi Hotspot|Wi-Fi 핫스팟</item>
+        <item>Enable Hotspot|핫스팟 사용</item>
+        <item>Search for Networks|네트워크 검색</item>
+        <item>Audible Prompts|음성 안내</item>
+        <item>Allow Voice Wake-up|음성 호출 허용</item>
+        <item>Rear Seat Voice Recognition|뒷좌석 음성 인식</item>
+        <item>Lock Rear Seat Voice Recognition|뒷좌석 음성 인식 잠금</item>
+        <item>Drive Mode|주행 모드</item>
+        <item>ECO Vehicle|에코 차량</item>
+        <item>Seats|시트</item>
+        <item>Lights|조명</item>
+        <item>Door|도어</item>
+        <item>Digital Keys|디지털 키</item>
+        <item>Convenience|편의</item>
+        <item>Climate|공조</item>
+        <item>Activate Service|서비스 활성화</item>
+        <item>Modem Information|모뎀 정보</item>
+        <item>Charging|충전</item>
+        <item>Battery|배터리</item>
+        <item>Driving|주행</item>
+        <item>More|더보기</item>
+        <item>Reset Tone|음색 초기화</item>
+        <item>Reset Position|음향 위치 초기화</item>
+        <item>Auto-Advance|자동 진행</item>
+        <item>Photos|사진</item>
+        <item>Names|이름</item>
+        <item>Not available on this unit.|이 기기에서는 사용할 수 없습니다.</item>
+        <item>No devices have been paired.|페어링된 기기가 없습니다.</item>
+        <item>Map, guidance and alert options are set from the navigation app\'s own menu. Navigation volumes are under Sound &gt; Guidance.|지도, 길안내와 경고는 내비게이션 앱에서 설정합니다. 안내 음량은 사운드 &gt; 안내에서 설정할 수 있습니다.</item>
+        <item>Profile passwords, linked accounts and Digital Key are not available in ccNC Setup.|ccNC 설정에서는 프로필 비밀번호, 연동 계정 및 디지털 키를 설정할 수 없습니다.</item>
+        <item>Bluelink activation is carried out by the unit\'s telematics service and cannot be started from ccNC Setup.|Bluelink는 차량 서비스에서 활성화하며, ccNC 설정에서는 시작할 수 없습니다.</item>
+        <item>Wi-Fi is in use by wireless phone projection. Disconnect the phone to change Wi-Fi.|무선 폰 프로젝션이 Wi-Fi를 사용 중입니다. Wi-Fi 설정을 바꾸려면 휴대전화를 연결 해제하세요.</item>
+        <item>The hotspot cannot be switched from ccNC Setup right now.|지금은 ccNC 설정에서 핫스팟을 전환할 수 없습니다.</item>
+        <item>The hotspot name, password and band are shared with wireless phone projection and are shown read only.|핫스팟 이름, 비밀번호, 주파수 대역은 무선 폰 프로젝션과 공유되며 여기서는 보기만 가능합니다.</item>
+        <item>Changing the language here arrives with the next ccNC for Gen5W update.|이 화면에서 언어를 바꾸는 기능은 다음 ccNC for Gen5W 업데이트에서 제공됩니다.</item>
+        <item>EV settings are not readable right now. Open this page again in a moment.|지금은 전기차 설정을 읽을 수 없습니다. 잠시 후 다시 열어 주세요.</item>
+        <item>Software updates are installed by the unit\'s system updater and cannot be started from ccNC Setup.|소프트웨어는 기기의 시스템 업데이트에서 설치하며, ccNC 설정에서는 시작할 수 없습니다.</item>
+        <item>ccNC System Changes|ccNC 시스템 변경</item>
+        <item>System changes can only be turned off on the car.|시스템 변경은 차량에서만 끌 수 있습니다.</item>
+        <item>Volume and Popups|음량 및 팝업</item>
+        <item>Start-Up|시동</item>
+        <item>Climate Buttons Open ccNC Climate|공조 버튼으로 ccNC 공조 열기</item>
+        <item>NAV and MEDIA Keys Open ccNC Apps|NAV 및 MEDIA 버튼으로 ccNC 앱 열기</item>
+        <item>ccNC Call Screen|ccNC 통화 화면</item>
+        <item>ccNC Volume Bar|ccNC 음량 표시줄</item>
+        <item>Hide Side Popups|측면 팝업 숨기기</item>
+        <item>ccNC USB Messages|ccNC USB 메시지</item>
+        <item>ccNC Start-Up Profile Chooser|ccNC 시동 프로필 선택</item>
+        <item>ccNC Start-Up Video|ccNC 시작 영상</item>
+        <item>Home Screen|홈 화면</item>
+        <item>Choose Home Screen|홈 화면 선택</item>
+        <item>Theme Settings|테마 설정</item>
+        <item>Theme Store|테마 스토어</item>
+        <item>ccNC Theme Store|ccNC 테마 스토어</item>
+        <item>Accent Colour|강조 색상</item>
+        <item>Start-up Video|시작 영상</item>
+        <item>Font|글꼴</item>
+        <item>Needs a Newer ccNC Home|ccNC 홈을 업데이트해 주세요.</item>
+        <item>Check for Themes|테마 확인</item>
+        <item>Download Size|다운로드 크기</item>
+        <item>Use This Theme|이 테마 사용</item>
+    </string-array>
+</resources>

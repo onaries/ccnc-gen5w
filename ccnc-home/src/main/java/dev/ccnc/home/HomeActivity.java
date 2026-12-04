@@ -158,7 +158,7 @@ public class HomeActivity extends Activity implements CardView.Listener, Welcome
 
         // Edit-mode chrome: hint + Done pill, top right, hidden until long-press.
         TextView done = new TextView(this);
-        done.setText("Done");
+        done.setText(R.string.edit_done);
         done.setTextSize(15f);
         done.setTypeface(bold);
         done.setTextColor(0xFF10161C);
@@ -174,7 +174,7 @@ public class HomeActivity extends Activity implements CardView.Listener, Welcome
         });
 
         TextView hint = new TextView(this);
-        hint.setText("Drag to Rearrange");
+        hint.setText(R.string.edit_drag);
         hint.setTextSize(14f);
         hint.setTypeface(regular);
         editHint = hint;
@@ -194,24 +194,24 @@ public class HomeActivity extends Activity implements CardView.Listener, Welcome
         chrome.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
         // Welcome Page and Reset Layout: the edit-mode toolbar (no long-press menus). Hidden apps show as cards
         // after the other apps while editing, so they need no button.
-        final TextView resetBtn = outlinePill("Reset Layout");
+        final TextView resetBtn = outlinePill(getString(R.string.edit_reset));
         resetBtn.setOnClickListener(new View.OnClickListener() {
             long armed;
             @Override public void onClick(View v) {
                 long now = android.os.SystemClock.uptimeMillis();
                 if (now - armed > 3000) {       // first tap arms it for 3 s
                     armed = now;
-                    resetBtn.setText("Tap Again to Reset");
-                    resetBtn.postDelayed(new Runnable() { @Override public void run() { resetBtn.setText("Reset Layout"); } }, 3000);
+                    resetBtn.setText(R.string.edit_reset_again);
+                    resetBtn.postDelayed(new Runnable() { @Override public void run() { resetBtn.setText(R.string.edit_reset); } }, 3000);
                     return;
                 }
                 armed = 0;
-                resetBtn.setText("Reset Layout");
+                resetBtn.setText(R.string.edit_reset);
                 repo.reset();
                 reload();
             }
         });
-        final TextView welcomeBtn = outlinePill(welcomeEnabled() ? "Hide Welcome" : "Show Welcome");
+        final TextView welcomeBtn = outlinePill(getString(welcomeEnabled() ? R.string.edit_hide_welcome : R.string.edit_show_welcome));
         editReset = resetBtn;
         editWelcome = welcomeBtn;
         styleEditChrome();
@@ -219,7 +219,7 @@ public class HomeActivity extends Activity implements CardView.Listener, Welcome
             @Override public void onClick(View v) {
                 boolean on = !welcomeEnabled();
                 HomePrefs.get(HomeActivity.this).edit().putBoolean("welcome_page", on).apply();
-                welcomeBtn.setText(on ? "Hide Welcome" : "Show Welcome");
+                welcomeBtn.setText(on ? R.string.edit_hide_welcome : R.string.edit_show_welcome);
                 builtW = -1;
                 buildPages();
                 pager.post(new Runnable() { @Override public void run() { pager.toPage(landing ? 1 : 0, false); } });
@@ -410,7 +410,7 @@ public class HomeActivity extends Activity implements CardView.Listener, Welcome
 
     private void updateWelcomeWeather() {
         String[] d = weather.details();
-        if (demo && d[1].isEmpty()) d = new String[]{"Few Clouds", "12\u00b0C", "Seoul"};
+        if (demo && d[1].isEmpty()) d = new String[]{getString(R.string.weather_few_clouds), "12\u00b0C", getString(R.string.weather_demo_city)};
         welcome.setWeather(dev.ccnc.common.Art.icon(this, "weather"), d[0], d[1], d[2]);
     }
 
@@ -464,7 +464,7 @@ public class HomeActivity extends Activity implements CardView.Listener, Welcome
             if (name != null) {
                 welcome.setPhone(null, dev.ccnc.common.Art.icon(this, "phone"), "Bluetooth", "", name);
             } else {
-                welcome.setPhone(null, dev.ccnc.common.Art.icon(this, "pp"), "Phone", "", null);
+                welcome.setPhone(null, dev.ccnc.common.Art.icon(this, "pp"), getString(R.string.card_phone), "", null);
             }
         }
         // Each projection card says who is connected through it: the phone's name, or "Connected".
@@ -475,7 +475,7 @@ public class HomeActivity extends Activity implements CardView.Listener, Welcome
             boolean on = isCp ? proj.carplay : proj.androidAuto;
             if (on) {
                 String n = demo ? "Jacob's iPhone" : phone.name(isCp);
-                e.subtitle = n != null ? n : "Connected";
+                e.subtitle = n != null ? n : getString(R.string.phone_connected);
             } else {
                 e.subtitle = null;
             }
@@ -496,7 +496,10 @@ public class HomeActivity extends Activity implements CardView.Listener, Welcome
 
     private void loadSlots() {
         android.content.SharedPreferences p = HomePrefs.get(this);
-        for (int i = 0; i < 2; i++) welcome.slots[i] = p.getString("welcome_slot" + i, SLOT_DEFAULTS[i]);
+        for (int i = 0; i < 2; i++) {
+            String slot = p.getString("welcome_slot" + i, SLOT_DEFAULTS[i]);
+            welcome.slots[i] = "ev".equals(slot) ? SLOT_DEFAULTS[i] : slot;
+        }
         refreshSlots();
     }
 
@@ -509,7 +512,7 @@ public class HomeActivity extends Activity implements CardView.Listener, Welcome
             if (k.startsWith("app:")) {
                 AppRepo.Entry e = entryFor(k.substring(4));
                 if (e != null) welcome.setApp(i, e.art, e.appIcon, e.label);
-                else welcome.setApp(i, null, null, "Not Installed");
+                else welcome.setApp(i, null, null, getString(R.string.card_not_installed));
             }
         }
         evHandler.removeCallbacks(evTick);
@@ -560,21 +563,21 @@ public class HomeActivity extends Activity implements CardView.Listener, Welcome
         } else if (kind.startsWith("app:")) {
             AppRepo.Entry e = entryFor(kind.substring(4));
             if (e != null) onOpen(e);
-            else dev.ccnc.common.Notice.warn(this, "That app isn't installed. Long-press the card to choose another.");
+            else dev.ccnc.common.Notice.warn(this, getString(R.string.welcome_app_missing));
         } else onPhoneTapped();
     }
 
-    /** ccNC-style chooser: Weather, Phone & Now Playing, EV Battery, or any app. */
+    /** ccNC-style chooser: Weather, Phone & Now Playing, or any app. */
     @Override public void onSlotLongPressed(final int slot) {
         dev.ccnc.common.Chrome.beep(this);
         final List<String> keys = new ArrayList<String>();
         final List<String> labels = new ArrayList<String>();
-        keys.add("weather"); labels.add("Weather");
-        keys.add("phone"); labels.add("Phone & Now Playing");
-        keys.add("ev"); labels.add("EV Battery");
+        keys.add("weather"); labels.add(getString(R.string.card_weather));
+        keys.add("phone"); labels.add(getString(R.string.welcome_phone_now_playing));
         for (AppRepo.Entry e : repo.load(false)) { keys.add("app:" + e.key()); labels.add(e.label); }
         int sel = keys.indexOf(welcome.slots[slot]);
-        new dev.ccnc.common.Popup(this, (slot == 0 ? "Left" : "Right") + " Card", "Choose what this card on the welcome page shows.")
+        new dev.ccnc.common.Popup(this, getString(slot == 0 ? R.string.welcome_left_card : R.string.welcome_right_card),
+                getString(R.string.welcome_choose_card))
                 .options(labels.toArray(new String[0]), sel, new dev.ccnc.common.Popup.Pick() {
                     @Override public void onPick(int i) {
                         welcome.slots[slot] = keys.get(i);
@@ -747,7 +750,7 @@ public class HomeActivity extends Activity implements CardView.Listener, Welcome
             return;
         }
         if (Projection.ANDROID_AUTO_PKG.equals(e.component.getPackageName())) {
-            if (!Projection.openAndroidAuto(this)) dev.ccnc.common.Notice.warn(this, "Android Auto can't be opened right now");
+            if (!Projection.openAndroidAuto(this)) dev.ccnc.common.Notice.warn(this, getString(R.string.phone_aa_unavailable));
             return;
         }
         // Bluetooth Audio's screen isn't exported either: the mode manager opens it, as the stock home does.
@@ -755,7 +758,7 @@ public class HomeActivity extends Activity implements CardView.Listener, Welcome
             int r = dev.ccnc.common.CarMedia.launchMode(this, dev.ccnc.common.CarMedia.MODE_BLUETOOTH);
             if (r == dev.ccnc.common.CarMedia.LAUNCHED) return;
             if (r == dev.ccnc.common.CarMedia.NOT_AVAILABLE) {
-                dev.ccnc.common.Notice.show(this, "Connect a phone over Bluetooth to use Bluetooth Audio");
+                dev.ccnc.common.Notice.show(this, getString(R.string.phone_pair_for_audio));
                 return;
             }
             // No mode service (not on the car): the plain launch below, which reports its own failure.
@@ -976,7 +979,7 @@ public class HomeActivity extends Activity implements CardView.Listener, Welcome
         entries.add(e);
         repo.saveOrder(entries);
         orderDirty = false;
-        dev.ccnc.common.Notice.show(this, "Shown: " + e.label);
+        dev.ccnc.common.Notice.show(this, getString(R.string.edit_app_shown, e.label));
         reload();
     }
 
@@ -1331,14 +1334,14 @@ public class HomeActivity extends Activity implements CardView.Listener, Welcome
         panel.setGravity(Gravity.CENTER_HORIZONTAL);
 
         TextView title = new TextView(this);
-        title.setText("Edit Home");
+        title.setText(R.string.edit_title);
         title.setTextSize(26f);
         title.setTypeface(bold);
         title.setTextColor(light ? 0xFF16212A : 0xFFFFFFFF);
         panel.addView(title);
 
         TextView body = new TextView(this);
-        body.setText("Hold and drag an app to move it.\nTap \u2212 to hide an app. Tap a hidden app to show it again.");
+        body.setText(R.string.edit_guide);
         body.setTextSize(17f);
         body.setTypeface(regular);
         body.setTextColor(light ? 0xFF5B6873 : 0xFFB4BEC6);
@@ -1348,7 +1351,7 @@ public class HomeActivity extends Activity implements CardView.Listener, Welcome
         panel.addView(body, bl);
 
         TextView ok = new TextView(this);
-        ok.setText("Got it");
+        ok.setText(R.string.edit_got_it);
         ok.setTextSize(16f);
         ok.setTypeface(bold);
         ok.setTextColor(0xFF10161C);
@@ -1376,7 +1379,7 @@ public class HomeActivity extends Activity implements CardView.Listener, Welcome
         entries.remove(e);
         repo.saveOrder(entries);
         if (dragging) cancelDrag();
-        dev.ccnc.common.Notice.show(this, "Hidden: " + e.label);
+        dev.ccnc.common.Notice.show(this, getString(R.string.edit_app_hidden, e.label));
         if (entries.isEmpty()) exitEditMode();
         reload(); // its card moves to the hidden apps after the others
     }
@@ -1492,14 +1495,14 @@ public class HomeActivity extends Activity implements CardView.Listener, Welcome
         final String[] ids = new String[all.size() + 1];
         String[] names = new String[ids.length];
         ids[0] = Theme.AUTO;
-        names[0] = "Auto (Day 7:00–19:00, ccNC Nebula at night)";
+        names[0] = getString(R.string.home_theme_auto);
         for (int i = 0; i < all.size(); i++) {
             ids[i + 1] = all.get(i).id;
             names[i + 1] = all.get(i).name;
         }
         int checked = java.util.Arrays.asList(ids).indexOf(Theme.savedId(this));
         new AlertDialog.Builder(this, Theme.current.light ? AlertDialog.THEME_HOLO_LIGHT : AlertDialog.THEME_HOLO_DARK)
-                .setTitle("Theme")
+                .setTitle(R.string.home_theme)
                 .setSingleChoiceItems(names, checked, new DialogInterface.OnClickListener() {
                     @Override public void onClick(DialogInterface d, int which) {
                         boolean other = !ids[which].equals(Theme.savedId(HomeActivity.this));
@@ -1568,9 +1571,9 @@ public class HomeActivity extends Activity implements CardView.Listener, Welcome
             startActivity(i);
             overridePendingTransition(0, 0);
         } catch (ActivityNotFoundException ex) {
-            dev.ccnc.common.Notice.warn(this, what + " is not available");
+            dev.ccnc.common.Notice.warn(this, getString(R.string.app_unavailable, what));
         } catch (SecurityException ex) {
-            dev.ccnc.common.Notice.warn(this, what + " can't be opened from here");
+            dev.ccnc.common.Notice.warn(this, getString(R.string.app_cannot_open, what));
         }
     }
 

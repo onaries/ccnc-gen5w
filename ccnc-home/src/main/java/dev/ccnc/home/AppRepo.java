@@ -67,8 +67,8 @@ final class AppRepo {
                 {"com.hkmc.phoneprojection", "Android Auto", ""},
                 {"com.hkmc.bluetooth.phone", "Phone", "Fold 7"},
                 {"com.hkmc.voicememo", "Voice Memo", ""},
-                {"com.hkmc.telematics.weather", "Weather", "Few Clouds\n54\u00b0F"},
-                {"com.android.settings", "Setup", "Updated 10-16-2026"},
+                {"com.hkmc.telematics.weather", "Weather", ""},
+                {"com.android.settings", "Setup", ""},
                 {"com.mobis.software.navigation", "Navigation", ""},
                 {"com.hkmc.av.app.radiona", "Radio", ""},
                 {"com.hkmc.usbmusic", "USB Music", ""},
@@ -76,11 +76,17 @@ final class AppRepo {
                 {"com.hkmc.daudio.app.ev3", "EV", ""},
                 {"com.hkmc.software.user.profile", "Profile", ""},
         };
+        int[] titles = {0, R.string.card_phone, R.string.card_voice_memo, R.string.card_weather,
+                R.string.card_setup, R.string.card_navigation, R.string.card_radio, R.string.card_usb_music,
+                R.string.card_climate, R.string.card_ev, R.string.card_profile};
         List<Entry> out = new ArrayList<Entry>();
-        for (String[] r : d) {
-            Entry e = new Entry(new ComponentName(r[0], r[0] + ".Main"), r[1], classify(r[0], "", r[1]), null);
+        for (int i = 0; i < d.length; i++) {
+            String[] r = d[i];
+            Entry e = new Entry(new ComponentName(r[0], r[0] + ".Main"),
+                    titles[i] == 0 ? r[1] : ctx.getString(titles[i]), classify(r[0], "", r[1]), null);
             e.art = dev.ccnc.common.Art.icon(ctx, e.kind == Icons.Kind.PROJECTION ? "pp" : Curated.iconFor(e.kind));
-            e.subtitle = r[2].replace("\\n", "\n");
+            e.subtitle = i == 3 ? ctx.getString(R.string.weather_few_clouds) + "\n54\u00b0F"
+                    : i == 4 ? ctx.getString(R.string.card_updated, "10-16-2026") : r[2];
             out.add(e);
         }
         return out;
@@ -114,7 +120,7 @@ final class AppRepo {
             Icons.Kind kind;
             String art;
             if (card != null) {
-                label = card.label;
+                label = card.label(ctx);
                 kind = card.kind;
                 art = card.icon;
             } else {
@@ -132,7 +138,8 @@ final class AppRepo {
             // One icon set on every card: apps without a ccNC icon get ccNC's generic one, not their own icon.
             e.art = dev.ccnc.common.Art.icon(ctx, art != null ? art : kind == Icons.Kind.PROJECTION ? null : "themelayout");
             if (kind == Icons.Kind.SETTINGS && Build.TIME > 0 && pkg.equals("com.android.settings")) {
-                e.subtitle = "Updated " + new SimpleDateFormat("MM-dd-yyyy", Locale.US).format(new Date(Build.TIME));
+                e.subtitle = ctx.getString(R.string.card_updated,
+                        new SimpleDateFormat("MM-dd-yyyy", Locale.US).format(new Date(Build.TIME)));
             }
             out.add(e);
         }
@@ -212,7 +219,7 @@ final class AppRepo {
         Intent i = new Intent(Intent.ACTION_MAIN).setComponent(cn);
         if (pm.resolveActivity(i, 0) == null) return;
         if (!withHidden && hidden.contains(Curated.PROJECTION_SETTINGS)) return;
-        Entry e = new Entry(cn, "Phone Projection", Icons.Kind.PROJECTION,
+        Entry e = new Entry(cn, ctx.getString(R.string.card_phone_projection), Icons.Kind.PROJECTION,
                 Projection.logo(ctx, Curated.PROJECTION_SETTINGS));
         e.art = dev.ccnc.common.Art.icon(ctx, "pp");
 
@@ -237,7 +244,7 @@ final class AppRepo {
         }
         ComponentName cn = ComponentName.unflattenFromString(Curated.WEATHER_KEY);
         if (!withHidden && hidden.contains(Curated.WEATHER_KEY)) return;
-        Entry e = new Entry(cn, "Weather", Icons.Kind.WEATHER, null);
+        Entry e = new Entry(cn, ctx.getString(R.string.card_weather), Icons.Kind.WEATHER, null);
         e.art = dev.ccnc.common.Art.icon(ctx, "weather");
         e.broadcast = new Intent(Curated.WEATHER_SHORTCUT);
         out.add(e);

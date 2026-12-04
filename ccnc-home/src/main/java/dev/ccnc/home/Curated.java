@@ -1,5 +1,7 @@
 package dev.ccnc.home;
 
+import android.content.Context;
+
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -16,13 +18,19 @@ final class Curated {
     private Curated() {}
 
     static final class Card {
-        final String label;
+        final Object label;
+        final boolean stock;
         final Icons.Kind kind;
         final int order;
         /** ccNC icon name (assets/ccnc/<brand>/icons), or null for the app's own icon / line art. */
         final String icon;
-        Card(String label, Icons.Kind kind, String icon, int order) {
-            this.label = label; this.kind = kind; this.icon = icon; this.order = order;
+        Card(Object label, Icons.Kind kind, String icon, int order, boolean stock) {
+            this.label = label; this.kind = kind; this.icon = icon; this.order = order; this.stock = stock;
+        }
+
+        String label(Context c) {
+            String text = label instanceof Integer ? c.getString((Integer) label) : (String) label;
+            return stock ? c.getString(R.string.card_stock, text) : text;
         }
     }
 
@@ -38,33 +46,33 @@ final class Curated {
     static final String PROJECTION_SETTINGS = "com.daudio.app.phoneprojection/.settings.ui.DeviceConnectionSettings";
 
     private static final Object[][] CARDS = {
-            {PROJECTION_SETTINGS, "Phone Projection", Icons.Kind.PROJECTION, "pp"},
+            {PROJECTION_SETTINGS, R.string.card_phone_projection, Icons.Kind.PROJECTION, "pp"},
             {"com.google.android.projection.sink/.ui.MainActivity", "Android Auto", Icons.Kind.PROJECTION, null},
             {"com.daudio.app.dipo/.ui.DipoActivity", "Apple CarPlay", Icons.Kind.PROJECTION, null},
-            {"dev.ccnc.phone/.MainActivity", "Phone", Icons.Kind.PHONE, "phone"},
-            {"com.hkmc.bluetooth/com.android.contacts.DialtactsActivity", "Phone (stock)", Icons.Kind.PHONE, "phone"},
-            {"dev.ccnc.voicememo/.MainActivity", "Voice Memo", Icons.Kind.VOICE_MEMO, "voicememo"},
-            {"com.daudio.app.voicememo/.MainActivity", "Voice Memo (stock)", Icons.Kind.VOICE_MEMO, "voicememo"},
-            {"dev.ccnc.weather/.MainActivity", "Weather", Icons.Kind.WEATHER, "weather"},
-            {WEATHER_KEY, "Weather", Icons.Kind.WEATHER, "weather"},
-            {"dev.ccnc.settings/.MainActivity", "Setup", Icons.Kind.SETTINGS, "setup"},
-            {"dev.ccnc.navi/.MainActivity", "Navigation", Icons.Kind.NAVIGATION, "navi"},
-            {"com.mnsoft.navi/.NaviApp", "Navigation (stock)", Icons.Kind.NAVIGATION, "navi"},
-            {"dev.ccnc.radio/.MainActivity", "Radio", Icons.Kind.RADIO, "media_radio"},
-            {"com.hkmc.av.app.radiona/.RadioMainActivity", "Radio (stock)", Icons.Kind.RADIO, "media_radio"},
-            {"com.hkmc.av.app.mediagate/.MediaGateActivity", "Media", Icons.Kind.MEDIA, "media"},
-            {"dev.ccnc.media/.MainActivity", "Media", Icons.Kind.MEDIA, "media"},
-            {"com.daudio.av.app.btaudio.ui/.BtMusicMainActivity", "Bluetooth Audio", Icons.Kind.MEDIA, "bt_audio"},
-            {"com.daudio.av.app.usbmusic/.ui.MusicActivity", "USB Music", Icons.Kind.MEDIA, "usb_music"},
-            {"dev.ccnc.climate/.MainActivity", "Climate", Icons.Kind.CLIMATE, "climate"},
-            {"com.hkmc.telematics.service.apps.climate/.activities.UIClimate", "Climate (stock)", Icons.Kind.CLIMATE, "climate"},
-            {"dev.ccnc.ev/.MainActivity", "EV", Icons.Kind.EV, "ev"},
-            {"com.hkmc.daudio.app.ev3/.MainActivity", "EV (stock)", Icons.Kind.EV, "ev"},
-            {"dev.ccnc.phev/.MainActivity", "Plug-in Hybrid", Icons.Kind.EV, "ev"},
-            {"com.hkmc.daudio.app.phev2/.MainActivity", "Plug-in Hybrid (stock)", Icons.Kind.EV, "ev"},
+            {"dev.ccnc.phone/.MainActivity", R.string.card_phone, Icons.Kind.PHONE, "phone"},
+            {"com.hkmc.bluetooth/com.android.contacts.DialtactsActivity", R.string.card_phone, Icons.Kind.PHONE, "phone", true},
+            {"dev.ccnc.voicememo/.MainActivity", R.string.card_voice_memo, Icons.Kind.VOICE_MEMO, "voicememo"},
+            {"com.daudio.app.voicememo/.MainActivity", R.string.card_voice_memo, Icons.Kind.VOICE_MEMO, "voicememo", true},
+            {"dev.ccnc.weather/.MainActivity", R.string.card_weather, Icons.Kind.WEATHER, "weather"},
+            {WEATHER_KEY, R.string.card_weather, Icons.Kind.WEATHER, "weather"},
+            {"dev.ccnc.settings/.MainActivity", R.string.card_setup, Icons.Kind.SETTINGS, "setup"},
+            {"dev.ccnc.navi/.MainActivity", R.string.card_navigation, Icons.Kind.NAVIGATION, "navi"},
+            {"com.mnsoft.navi/.NaviApp", R.string.card_navigation, Icons.Kind.NAVIGATION, "navi", true},
+            {"dev.ccnc.radio/.MainActivity", R.string.card_radio, Icons.Kind.RADIO, "media_radio"},
+            {"com.hkmc.av.app.radiona/.RadioMainActivity", R.string.card_radio, Icons.Kind.RADIO, "media_radio", true},
+            {"com.hkmc.av.app.mediagate/.MediaGateActivity", R.string.card_media, Icons.Kind.MEDIA, "media"},
+            {"dev.ccnc.media/.MainActivity", R.string.card_media, Icons.Kind.MEDIA, "media"},
+            {"com.daudio.av.app.btaudio.ui/.BtMusicMainActivity", R.string.card_bluetooth_audio, Icons.Kind.MEDIA, "bt_audio"},
+            {"com.daudio.av.app.usbmusic/.ui.MusicActivity", R.string.card_usb_music, Icons.Kind.MEDIA, "usb_music"},
+            {"dev.ccnc.climate/.MainActivity", R.string.card_climate, Icons.Kind.CLIMATE, "climate"},
+            {"com.hkmc.telematics.service.apps.climate/.activities.UIClimate", R.string.card_climate, Icons.Kind.CLIMATE, "climate", true},
+            {"dev.ccnc.ev/.MainActivity", R.string.card_ev, Icons.Kind.EV, "ev"},
+            {"com.hkmc.daudio.app.ev3/.MainActivity", R.string.card_ev, Icons.Kind.EV, "ev", true},
+            {"dev.ccnc.phev/.MainActivity", R.string.card_phev, Icons.Kind.EV, "ev"},
+            {"com.hkmc.daudio.app.phev2/.MainActivity", R.string.card_phev, Icons.Kind.EV, "ev", true},
             {"com.hkmc.telematics.apps.Vrm.main/.BluelinkUvoMenu", "Bluelink", Icons.Kind.APP, "bluelink"},
-            {"dev.ccnc.profile/.MainActivity", "Profile", Icons.Kind.PROFILE, "userprofile"},
-            {"com.hkmc.system.app.userprofile/.UserProfileMainActivity", "Profile (stock)", Icons.Kind.PROFILE, "userprofile"},
+            {"dev.ccnc.profile/.MainActivity", R.string.card_profile, Icons.Kind.PROFILE, "userprofile"},
+            {"com.hkmc.system.app.userprofile/.UserProfileMainActivity", R.string.card_profile, Icons.Kind.PROFILE, "userprofile", true},
             {"com.hkmc.av.app.naturesound/.ui.NatureSoundActivity", "Sounds of Nature", Icons.Kind.MEDIA, "media_soundofnature"},
             {"com.hkmc.av.app.hddata/.HDDataMainActivity", "HD Radio Data", Icons.Kind.RADIO, "radio"},
             {"com.SoundHound/.page.SoundHoundActivity", "SoundHound", Icons.Kind.MEDIA, "voicerecognition"},
@@ -163,10 +171,12 @@ final class Curated {
     private static final Map<String, Card> BY_KEY = new HashMap<String, Card>();
     static {
         for (int i = 0; i < CARDS.length; i++) {
-            String label = (String) CARDS[i][1];
+            Object label = CARDS[i][1];
             // Kia's name for the connected-car service (the same stock app, com.hkmc.telematics.apps.Vrm.main).
-            if (dev.ccnc.common.Fonts.kia() && label.startsWith("Bluelink")) label = "Kia Connect" + label.substring(8);
-            BY_KEY.put((String) CARDS[i][0], new Card(label, (Icons.Kind) CARDS[i][2], (String) CARDS[i][3], i));
+            if (label instanceof String && ((String) label).startsWith("Bluelink") && dev.ccnc.common.Fonts.kia())
+                label = "Kia Connect" + ((String) label).substring(8);
+            BY_KEY.put((String) CARDS[i][0], new Card(label, (Icons.Kind) CARDS[i][2], (String) CARDS[i][3], i,
+                    CARDS[i].length > 4));
         }
     }
 

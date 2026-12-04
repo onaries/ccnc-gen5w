@@ -1,0 +1,9 @@
+[nemesis]
+version=1.1
+type=list
+
+[package.0]
+path=packages/ccnc.gen5w.ko.nq5-2.0.7-nemesis-package.zip
+name=ccNC Gen5W 2.0.7 Korean (NQ5)
+short-desc=10 ccNC apps, no EV/PHEV or system patches
+published=2026-12-04

@@ -53,7 +53,7 @@ public final class Page {
         Drawable d = Skin.nine(c, "set_etc_h_divider");
         if (d != null) bar.setBackground(d); else bar.setBackgroundColor(Skin.HEAD);
         r.addView(bar, lp(2, 36, 44, 24));
-        TextView tv = Skin.text(c, t, 28, Skin.head(), false, 32, 2);
+        TextView tv = Skin.text(c, Words.display(c, t), 28, Skin.head(), false, 32, 2);
         FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(Skin.LIST_W - 92, -2, Gravity.CENTER_VERTICAL);
         tl.leftMargin = 62;
         r.addView(tv, tl);
@@ -156,7 +156,7 @@ public final class Page {
             content.addView(AmbientColors.view(c, AmbientColors.of(t)), sl);
         }
         LinearLayout col = column();
-        TextView tv = Skin.text(c, t, 32, Skin.fg(), true, 40, 3);
+        TextView tv = Skin.text(c, Words.display(c, t), 32, Skin.fg(), true, 40, 3);
         col.addView(tv);
         TextView sv = null;
         if (hasSub) { sv = Skin.text(c, sub, 28, Skin.sub(), false, 32, 5); col.addView(sv, top(10)); }
@@ -203,7 +203,7 @@ public final class Page {
      */
     public Row note(String t) {
         FrameLayout r = new FrameLayout(c);
-        TextView tv = Skin.text(c, t, 28, Skin.sub(), false, 36, 8);
+        TextView tv = Skin.text(c, Words.display(c, t), 28, Skin.sub(), false, 36, 8);
         FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(Skin.LIST_W - 44 - 50, -2);
         tl.leftMargin = 44; tl.topMargin = 26; tl.bottomMargin = 26;
         r.addView(tv, tl);
@@ -226,7 +226,7 @@ public final class Page {
         content.setPadding(44, 18, 0, 18);
         content.setMinimumHeight(124);
         LinearLayout col = column();
-        TextView tv = Skin.text(c, t, 32, Skin.fg(), true, 40, 2);
+        TextView tv = Skin.text(c, Words.display(c, t), 32, Skin.fg(), true, 40, 2);
         col.addView(tv);
         TextView sv = null;
         if (hasSub) { sv = Skin.text(c, v, 28, Skin.sub(), false, 32, 2); col.addView(sv, top(10)); }
@@ -254,7 +254,7 @@ public final class Page {
     /** USM slider delegate: title, value at right, -/+ spinner buttons and the bco_slider bar. set() on release / +/-. */
     public Row slider(String t, final int min, final int max, final Fn.Int get, final Fn.SetInt set) {
         FrameLayout r = new FrameLayout(c);
-        TextView tv = Skin.text(c, t, 32, Skin.fg(), true, 40, 1);
+        TextView tv = Skin.text(c, Words.display(c, t), 32, Skin.fg(), true, 40, 1);
         r.addView(tv, lp(Skin.LIST_W - 44 - 160, -2, 44, 18));
         final TextView val = Skin.text(c, String.valueOf(safe(get)), 28, Skin.sub(), false, 32, 1);
         FrameLayout.LayoutParams vl = new FrameLayout.LayoutParams(-2, -2, Gravity.RIGHT | Gravity.TOP);
@@ -339,7 +339,7 @@ public final class Page {
     /** ccNC SLIDINGSWITCH delegate: title, then segments 278 x 78 (bco_sdsw_op_bg / _btn_s); tap = set(index). */
     public Row segmented(String t, String[] labels, final Fn.Int get, final Fn.SetInt set) {
         FrameLayout r = new FrameLayout(c);
-        TextView tv = Skin.text(c, t, 32, Skin.fg(), true, 40, 1);
+        TextView tv = Skin.text(c, Words.display(c, t), 32, Skin.fg(), true, 40, 1);
         r.addView(tv, lp(Skin.LIST_W - 74, -2, 44, 18));
         LinearLayout sw = new LinearLayout(c);
         Drawable sbg = Skin.nine(c, "bco_sdsw_op_bg_n");
@@ -357,7 +357,7 @@ public final class Page {
             FrameLayout seg = new FrameLayout(c);
             if (i == cur) { Drawable sel = Skin.nine(c, "bco_sdsw_op_btn_s"); if (sel != null) seg.setBackground(sel); }
             // The selected segment is ccNC's dark teal art in every theme, so its label stays light.
-            TextView l = Skin.text(c, labels[i], 28, i == cur ? Skin.TEXT : Skin.fg(), i == cur, 0, 1);
+            TextView l = Skin.text(c, Words.display(c, labels[i]), 28, i == cur ? Skin.TEXT : Skin.fg(), i == cur, 0, 1);
             l.setGravity(Gravity.CENTER);
             seg.addView(l, new FrameLayout.LayoutParams(-1, -1));
             seg.setOnClickListener(new View.OnClickListener() {

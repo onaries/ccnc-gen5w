@@ -188,6 +188,18 @@ public final class VolumeOsdService extends Service {
         return "Media";
     }
 
+    private static String displayLabel(Context c, String label) {
+        if (label == null || !"ko".equals(c.getResources().getConfiguration().locale.getLanguage())) return label;
+        switch (label.trim().toLowerCase(java.util.Locale.ROOT)) {
+            case "media": return c.getString(R.string.volume_media);
+            case "navigation": case "navigation guidance": return c.getString(R.string.volume_navigation);
+            case "phone": case "call": case "phone call": return c.getString(R.string.volume_phone);
+            case "ringtone": case "ring tone": return c.getString(R.string.volume_ringtone);
+            case "voice": case "voice guidance": case "voice recognition": return c.getString(R.string.volume_voice);
+            default: return label;
+        }
+    }
+
     private void show(int v) {
         view.level = Math.max(0, Math.min(MAX, v));
         view.invalidate();
@@ -465,12 +477,13 @@ public final class VolumeOsdService extends Service {
             cv.translate(BAR_X, 0);
             nine(cv, bg, new Rect(0, 0, W, H));
             // [label] 24 [vol icon 64] [number 48] 12 [bar 400], centred: the active stream's name, mute state, level.
-            float lw = label == null || label.isEmpty() ? 0 : lab.measureText(label);
+            String text = displayLabel(getContext(), label);
+            float lw = text == null || text.isEmpty() ? 0 : lab.measureText(text);
             int content = (int) (lw > 0 ? lw + 24 : 0) + 64 + 48 + 12 + 400;
             int start = (W - content) / 2;
             Paint.FontMetrics fm = txt.getFontMetrics();
             float base = H / 2f - (fm.ascent + fm.descent) / 2f;
-            if (lw > 0) cv.drawText(label, start, base, lab);
+            if (lw > 0) cv.drawText(text, start, base, lab);
             int iconX = start + (int) (lw > 0 ? lw + 24 : 0), numCx = iconX + 64 + 24, barX = iconX + 64 + 48 + 12;
             Bitmap ic = muted || level == 0 ? off : on;
             cv.drawBitmap(ic, null, new Rect(iconX, (H - 64) / 2, iconX + 64, (H - 64) / 2 + 64), p);

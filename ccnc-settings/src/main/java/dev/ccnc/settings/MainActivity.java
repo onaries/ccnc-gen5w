@@ -32,6 +32,8 @@ import dev.ccnc.settings.api.Host;
 import dev.ccnc.settings.api.Page;
 import dev.ccnc.settings.api.Section;
 import dev.ccnc.settings.api.Skin;
+import dev.ccnc.settings.api.Words;
+import dev.ccnc.settings.sections.EvSection;
 import dev.ccnc.settings.sections.Sections;
 import dev.ccnc.settings.sections.SystemChangesPage;
 
@@ -83,7 +85,7 @@ public final class MainActivity extends Activity implements Host, dev.ccnc.commo
         dev.ccnc.common.Themes.apply(this);
         dev.ccnc.settings.api.Demo.init(this);   // emulator-only demo data; never on (and nothing changes) on a car build
         Tree tree = Tree.load(this);
-        setupTitle = tree.byId.get(Tree.ROOT).title;   // ccNC LID_1228 "Setup"
+        setupTitle = getString(R.string.setup_title);
         buildEntries(tree);
 
         FrameLayout root = new FrameLayout(this);
@@ -100,7 +102,7 @@ public final class MainActivity extends Activity implements Host, dev.ccnc.commo
         bar.addView(crumb, cl);
         if (dev.ccnc.settings.api.Demo.on()) {
             // A small "Demo" tag after the title / depth text, so emulator screenshots are never taken for car data.
-            TextView demo = Skin.text(this, "Demo", 22, Skin.head(), true, 0, 1);
+            TextView demo = Skin.text(this, Words.display(this, "Demo"), 22, Skin.head(), true, 0, 1);
             android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
             g.setCornerRadius(14);
             g.setStroke(2, Skin.head());
@@ -135,7 +137,8 @@ public final class MainActivity extends Activity implements Host, dev.ccnc.commo
     private void handleOpen(Intent i) {
         String open = i == null ? null : i.getStringExtra("open");
         if (open != null) for (Entry e : entries) {
-            if (open.equalsIgnoreCase(e.label) || (e.item != null && open.equals(e.item.classId))
+            if (open.equalsIgnoreCase(e.label) || ("launcher".equals(e.special) && "Return to Stock Launcher".equalsIgnoreCase(open))
+                    || (e.item != null && open.equals(e.item.classId))
                     || (e.section != null && open.equals(e.section.classId()))) {
                 openEntry(e, false);
                 int t = i.getIntExtra("tab", -1);
@@ -203,6 +206,7 @@ public final class MainActivity extends Activity implements Host, dev.ccnc.commo
             for (StockMenu.Item it : stock) {
                 if (isAlexa(it.label) || it.classId.toLowerCase(java.util.Locale.US).contains("alexa")) continue;
                 Section s = Sections.byClassId(it.classId);
+                if (s instanceof EvSection) continue; // NQ5 non-plug-in package
                 if (s instanceof dev.ccnc.settings.sections.NavigationSection) continue; // its settings live in the navigation app
                 entries.add(new Entry(it.label, s, it, s != null ? s.icon() : null, null));
             }
@@ -211,13 +215,14 @@ public final class MainActivity extends Activity implements Host, dev.ccnc.commo
             for (Tree.Node n : tree.byId.get(Tree.ROOT).kids) {
                 if (isAlexa(n.title)) continue;
                 Section s = Sections.byTreeNode(n.id);
+                if (s instanceof EvSection) continue;
                 if (s instanceof dev.ccnc.settings.sections.NavigationSection) continue;
                 boolean cluster = n.title.startsWith("Cluster");
                 if (s == null && cluster) continue; // Cluster/HUD is a menu of the Vehicle category on Gen5W
                 entries.add(new Entry(n.title, s, null, s != null ? s.icon() : null, null));
             }
         }
-        entries.add(new Entry("Return to Stock Launcher", null, null, null, "launcher"));
+        entries.add(new Entry(getString(R.string.return_to_stock_launcher), null, null, null, "launcher"));
         entries.add(new Entry("NEMESIS", null, null, null, "nemesis"));
     }
 
@@ -265,8 +270,9 @@ public final class MainActivity extends Activity implements Host, dev.ccnc.commo
         grid.setDuplicateParentStateEnabled(true);
         c.addView(grid, new FrameLayout.LayoutParams(-1, -1));
         // The cards stay ccNC's dark tiles (with their coloured icons) in every theme, so the name stays light.
-        TextView t = Skin.text(this, e.label, 32, Skin.TEXT, true, 40, 4);
-        if (lines(t, e.label, 232) > 3) t = Skin.text(this, e.label, 26, Skin.TEXT, true, 30, 4);
+        String label = Words.display(this, e.label);
+        TextView t = Skin.text(this, label, 32, Skin.TEXT, true, 40, 4);
+        if (lines(t, label, 232) > 3) t = Skin.text(this, label, 26, Skin.TEXT, true, 30, 4);
         FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(232, -2);
         tl.leftMargin = 30; tl.topMargin = 30;
         c.addView(t, tl);
@@ -352,7 +358,7 @@ public final class MainActivity extends Activity implements Host, dev.ccnc.commo
             // Nothing readable for this category on this unit (e.g. emulator, or a stock category ccNC has no
             // section for): say so here. The stock Gen5W screen is never opened.
             c.tab(e.label, new Fn.Build() { @Override public void build(Page p) {
-                p.note("Not available on this unit.");
+                p.note(getString(R.string.not_available_on_unit));
             } });
         }
         cur = e; cat = c; tab = -1;
@@ -403,7 +409,7 @@ public final class MainActivity extends Activity implements Host, dev.ccnc.commo
         FrameLayout b = new FrameLayout(this);
         b.setBackground(Skin.bg(this, "co_bg_tabbar_list", true));
         b.setMinimumHeight(96);
-        TextView t = Skin.text(this, cat.tabs.get(i).title, 42, Skin.fg(), false, 48, 3);
+        TextView t = Skin.text(this, Words.display(this, cat.tabs.get(i).title), 42, Skin.fg(), false, 48, 3);
         FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER_VERTICAL);
         tl.leftMargin = 50; tl.rightMargin = 12; tl.topMargin = 24; tl.bottomMargin = 24;
         b.addView(t, tl);
@@ -462,7 +468,7 @@ public final class MainActivity extends Activity implements Host, dev.ccnc.commo
 
     // ---- top bar title / depth text ----------------------------------------------------------------
 
-    private void setTitleText(String s) { if (titleView != null) titleView.setText(s); }
+    private void setTitleText(String s) { if (titleView != null) titleView.setText(Words.display(this, s)); }
 
     /** ccNC InternalBackButton: depth names in the top bar, "a > b", or "a > ... > last" when deeper. */
     private void updateCrumb() {
@@ -475,7 +481,7 @@ public final class MainActivity extends Activity implements Host, dev.ccnc.commo
     }
 
     private void crumbText(String s) {
-        TextView t = Skin.text(this, s, 32, Skin.fg(), false, 0, 1);
+        TextView t = Skin.text(this, Words.display(this, s), 32, Skin.fg(), false, 0, 1);
         t.setMaxWidth(560);
         crumb.addView(t, new LinearLayout.LayoutParams(-2, -2));
     }
