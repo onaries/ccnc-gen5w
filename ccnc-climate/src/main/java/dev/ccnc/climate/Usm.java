@@ -179,8 +179,7 @@ final class Usm {
                 get("getSWRC_SteeringwheelHeatingOpt", G_SW_OPT), get("getSWRC_SteeringwheelHeatingSWInf", G_SW_INF),
                 get("getSWRC_SteeringwheelHeatIndStep1", G_SW_STEP1), get("getSWRC_SteeringwheelHeatIndStep2", G_SW_STEP2)};
         int[] o = {drvOpt, astOpt, rlOpt, rrOpt, drv, ast, rl, rr, swOpt, swInf, swStep1, swStep2};
-        boolean ch = false;
-        for (int i = 0; i < n.length; i++) if (n[i] != o[i]) ch = true;
+        frontFromBcm = false;
         if (!validOpt(n[0]) && !validOpt(n[1])) {
             // Some cars (a Kia EV6 on firmware 260507) answer the front seats with -1 here; the body controller
             // (BCM) has its own front-seat readings, which are tried before deciding the seats aren't there.
@@ -189,8 +188,12 @@ final class Usm {
                 n[0] = b[0]; n[1] = b[1];
                 if (n[4] < 2) n[4] = b[2];
                 if (n[5] < 2) n[5] = b[3];
+                frontFromBcm = true;
             }
         }
+        // Compared after the BCM values are in: before, a car on the BCM fallback logged STATE on every poll.
+        boolean ch = false;
+        for (int i = 0; i < n.length; i++) if (n[i] != o[i]) ch = true;
         drvOpt = n[0]; astOpt = n[1]; rlOpt = n[2]; rrOpt = n[3]; drv = n[4]; ast = n[5]; rl = n[6]; rr = n[7];
         swOpt = n[8]; swInf = n[9]; swStep1 = n[10]; swStep2 = n[11];
         if (ch) Log.i(TAG, "STATE drvOpt=" + drvOpt + " astOpt=" + astOpt + " rlOpt=" + rlOpt + " rrOpt=" + rrOpt
@@ -257,12 +260,70 @@ final class Usm {
         int sw = code("setSWRC_SteeringwheelWarmerSet", S_SW);
         boolean a = set(sw, 1);
         try { Thread.sleep(150); } catch (InterruptedException ignored) { }
-        return set(sw, 0) && a;
+        boolean ok = set(sw, 0) && a;
+        if (ok && swStep2 < 0) wheelPressedOn = !wheelPressedOn;   // no state from the car: follow our own presses
+        return ok;
     }
 
-    /** Wheel heat is available when HeatingOpt == 1 and SWInf == 1; on when IndStep2 == 1 (stock mV / mU). */
-    boolean wheelAvailable() { return swOpt == 1 && swInf == 1; }
-    boolean wheelOn() { return swStep2 == 1; }
+    /**
+     * Turns the wheel heater on or off. Normally the stock button's press and release ({@link #pressWheel}, a toggle).
+     * On a Kia Sportage (NQ5) whose USM doesn't answer the wheel getters, the voice command's call instead
+     * (IVRService.set_StrgWhlHeated_Cmd_AVN, 1 on / 0 off): the owner of one reports it switches the wheel there
+     * (#30). On the Ioniq 6 that call left the heater's signal latched and the car switched it off after ~9 s
+     * (cp-climate, 2026-11-18), so no other car uses it.
+     */
+    boolean setWheel(boolean on) {
+        if (vrWheel() && vrWheelSet(on ? 1 : 0)) { wheelPressedOn = on; return true; }
+        return pressWheel();
+    }
+
+    /** A Sportage (onebindir nq5..., e.g. nq5hev_us) with no wheel answer from USM. */
+    private boolean vrWheel() {
+        if (swOpt != -1 || swInf != -1 || !frontFromBcm) return false;
+        String dir = null;
+        try { dir = (String) Class.forName("android.os.SystemProperties").getMethod("get", String.class).invoke(null, "ro.mobis.onebindir"); }
+        catch (Throwable ignored) { }
+        return dir != null && dir.trim().toLowerCase(java.util.Locale.US).startsWith("nq5");
+    }
+
+    private boolean vrWheelSet(int v) {
+        try {
+            String name = "com.hkmc.micom.vr";
+            try {
+                Object n = Class.forName("com.hkmc.Service").getField("VR_SERVICE").get(null);
+                if (n instanceof String) name = (String) n;
+            } catch (Throwable ignored) { }
+            IBinder b = (IBinder) Class.forName("android.os.ServiceManager").getMethod("getService", String.class).invoke(null, name);
+            if (b == null) { Log.w(TAG, "vr service " + name + " missing: wheel by USM press"); return false; }
+            Object vr = Class.forName("com.hkmc.vr.IVRService$Stub").getMethod("asInterface", IBinder.class).invoke(null, b);
+            lastWrite = System.currentTimeMillis();
+            vr.getClass().getMethod("set_StrgWhlHeated_Cmd_AVN", int.class).invoke(vr, v);
+            Log.i(TAG, "SENT vr set_StrgWhlHeated_Cmd_AVN(" + v + ")");
+            return true;
+        } catch (Throwable t) {
+            Log.w(TAG, "vr wheel refused: wheel by USM press", t);
+            return false;
+        }
+    }
+
+    /** The front seats came from the BCM this read, because USM answered neither front seat option. */
+    private boolean frontFromBcm;
+    /** Wheel on/off as ccNC's own presses left it, for a car whose USM doesn't report the indicator. */
+    private boolean wheelPressedOn;
+
+    /**
+     * Wheel heat is available when HeatingOpt == 1 and SWInf == 1 (stock mV()). On units whose USM answers none of
+     * the front seat or wheel getters (-1, e.g. a Kia Sportage Hybrid on 260507: the seats come from the BCM), -1 is
+     * the service not answering, not "no wheel", so the button is shown, as the seats are when nothing is read (#30).
+     * A car that answers with 0 still has no wheel button.
+     */
+    boolean wheelAvailable() {
+        if (swOpt == 1 && swInf == 1) return true;
+        return swOpt == -1 && swInf == -1 && frontFromBcm;
+    }
+
+    /** On when IndStep2 == 1 (stock mU()); where the car doesn't report it, as ccNC's last press left it. */
+    boolean wheelOn() { return swStep2 >= 0 ? swStep2 == 1 : wheelPressedOn; }
 
     /** SEAT_STATES value to (heat level, vent level): 6..8 heat 1..3, 3..5 vent 1..3. */
     static int heatLevel(int st) { return st >= 6 && st <= 8 ? st - 5 : 0; }

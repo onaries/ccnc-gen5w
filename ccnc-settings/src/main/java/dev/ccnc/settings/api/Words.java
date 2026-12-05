@@ -2,6 +2,7 @@ package dev.ccnc.settings.api;
 
 import android.content.Context;
 
+import dev.ccnc.common.Lang;
 import dev.ccnc.settings.R;
 
 import java.io.BufferedReader;
@@ -30,7 +31,7 @@ public final class Words {
             }
         }
         String translated = korean.get(key);
-        return translated != null ? translated : title;
+        return translated != null ? translated : Lang.t(title);
     }
 
     public static synchronized String get(Context c, int id, String fallback) {
