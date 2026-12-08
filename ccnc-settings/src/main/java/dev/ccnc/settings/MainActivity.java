@@ -32,6 +32,7 @@ import dev.ccnc.settings.api.Host;
 import dev.ccnc.settings.api.Page;
 import dev.ccnc.settings.api.Section;
 import dev.ccnc.settings.api.Skin;
+import dev.ccnc.settings.api.Words;
 import dev.ccnc.settings.sections.Sections;
 import dev.ccnc.settings.sections.SystemChangesPage;
 
@@ -275,7 +276,7 @@ public final class MainActivity extends Activity implements Host, dev.ccnc.commo
             grid.setDuplicateParentStateEnabled(true);
             c.addView(grid, new FrameLayout.LayoutParams(-1, -1));
         }
-        String shown = dev.ccnc.common.Lang.t(e.label);   // Korean units (#27); e.label stays the key
+        String shown = Words.display(this, e.label);   // e.label stays the key
         TextView t = Skin.text(this, shown, 32, Skin.fg(), true, 40, 4);
         if (lines(t, shown, 232) > 3) t = Skin.text(this, shown, 26, Skin.fg(), true, 30, 4);
         FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(232, -2);
@@ -430,7 +431,7 @@ public final class MainActivity extends Activity implements Host, dev.ccnc.commo
         FrameLayout b = new FrameLayout(this);
         b.setBackground(Skin.bg(this, "co_bg_tabbar_list", true));
         b.setMinimumHeight(96);
-        TextView t = Skin.text(this, dev.ccnc.common.Lang.t(cat.tabs.get(i).title), 42, Skin.fg(), false, 48, 3);
+        TextView t = Skin.text(this, Words.display(this, cat.tabs.get(i).title), 42, Skin.fg(), false, 48, 3);
         FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER_VERTICAL);
         tl.leftMargin = 50; tl.rightMargin = 12; tl.topMargin = 24; tl.bottomMargin = 24;
         b.addView(t, tl);
@@ -490,7 +491,7 @@ public final class MainActivity extends Activity implements Host, dev.ccnc.commo
 
     // ---- top bar title / depth text ----------------------------------------------------------------
 
-    private void setTitleText(String s) { if (titleView != null) titleView.setText(dev.ccnc.common.Lang.t(s)); }
+    private void setTitleText(String s) { if (titleView != null) titleView.setText(Words.display(this, s)); }
 
     /** ccNC InternalBackButton: depth names in the top bar, "a > b", or "a > ... > last" when deeper. */
     private void updateCrumb() {
@@ -503,7 +504,7 @@ public final class MainActivity extends Activity implements Host, dev.ccnc.commo
     }
 
     private void crumbText(String s) {
-        TextView t = Skin.text(this, s, 32, Skin.fg(), false, 0, 1);
+        TextView t = Skin.text(this, Words.display(this, s), 32, Skin.fg(), false, 0, 1);
         t.setMaxWidth(560);
         crumb.addView(t, new LinearLayout.LayoutParams(-2, -2));
     }

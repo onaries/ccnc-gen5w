@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome_night">Good night</string>
+    <string name="welcome_morning">Good morning</string>
+    <string name="welcome_afternoon">Good afternoon</string>
+    <string name="welcome_evening">Good evening</string>
+    <string name="welcome_named_greeting">%1$s, %2$s</string>
+</resources>

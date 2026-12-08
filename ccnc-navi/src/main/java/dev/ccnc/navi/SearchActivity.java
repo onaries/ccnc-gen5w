@@ -22,12 +22,12 @@ import android.widget.ListView;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 import dev.ccnc.common.Bg;
 import dev.ccnc.common.Chrome;
 import dev.ccnc.common.Drive;
 import dev.ccnc.common.Fonts;
+import dev.ccnc.common.Lang;
 import dev.ccnc.common.Palette;
 import dev.ccnc.common.Popup;
 
@@ -50,7 +50,7 @@ public final class SearchActivity extends Activity {
         boolean favorite;
     }
 
-    private String query = "";
+    private final SearchQuery query = new SearchQuery();
     private int tab = TAB_RECENT;
     private final List<Row> rows = new ArrayList<Row>();
     private Place here;
@@ -81,7 +81,7 @@ public final class SearchActivity extends Activity {
         LinearLayout content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
         root.addView(content, new FrameLayout.LayoutParams(-1, -1));
-        content.addView(Chrome.topBar(this, "Search"));
+        content.addView(Chrome.topBar(this, Lang.t("Search")));
 
         LinearLayout body = new LinearLayout(this);
         body.setOrientation(LinearLayout.HORIZONTAL);
@@ -97,8 +97,9 @@ public final class SearchActivity extends Activity {
         LinearLayout.LayoutParams kp = new LinearLayout.LayoutParams(-1, 0, 1f);
         kp.topMargin = Board.px(this, 14);
         kb.addView(new Keyboard(this, new Keyboard.Listener() {
-            @Override public void onText(String s) { type(s); }
-            @Override public void onDelete(boolean all) { delete(all); }
+            @Override public void onText(String s) { query.type(s); rebuild(); }
+            @Override public void onCommit() { query.commit(); }
+            @Override public void onDelete(boolean all) { if (all) query.clear(); else query.delete(); rebuild(); }
             @Override public void onSearch() { submit(); }
         }), kp);
 
@@ -148,29 +149,16 @@ public final class SearchActivity extends Activity {
     }
 
     @Override public void onBackPressed() {
-        if (!query.isEmpty()) { query = ""; rebuild(); return; }
+        if (!query.isEmpty()) { query.clear(); rebuild(); return; }
         super.onBackPressed();
     }
 
     // ---- typing ----
 
-    private void type(String s) {
-        if (query.length() >= 80) return;
-        if (s.equals(" ") && (query.isEmpty() || query.endsWith(" "))) return;
-        boolean wordStart = query.isEmpty() || query.endsWith(" ");
-        query += wordStart ? s : s.toLowerCase(Locale.getDefault());
-        rebuild();
-    }
-
-    private void delete(boolean all) {
-        if (query.isEmpty()) return;
-        query = all ? "" : query.substring(0, query.length() - 1);
-        rebuild();
-    }
-
     /** The keyboard's Search: a typed position routes straight away; any other text goes to the map's search. */
     private void submit() {
-        String q = query.trim();
+        query.commit();
+        String q = query.text().trim();
         if (q.isEmpty()) return;
         Place p = Place.parseCoords(q);
         if (p != null) { route(p); return; }
@@ -181,24 +169,24 @@ public final class SearchActivity extends Activity {
 
     private void rebuild() {
         rows.clear();
-        String q = query.trim();
+        String q = query.text().trim();
         Place home = Places.home(this), work = Places.work(this);
         List<Place> favs = Places.favorites(this);
         if (q.isEmpty()) {
             if (tab == TAB_RECENT) {
                 List<Place> rec = Places.recents(this);
                 for (Place p : rec) rows.add(place(p, favs));
-                if (rec.isEmpty()) rows.add(empty("No recent destinations", null));
+                if (rec.isEmpty()) rows.add(empty(Lang.t("No recent destinations"), null));
             } else {
                 for (Place p : favs) rows.add(place(p, favs));
-                if (favs.isEmpty()) rows.add(empty("No favorites", null));
+                if (favs.isEmpty()) rows.add(empty(Lang.t("No favorites"), null));
             }
         } else {
             Place c = Place.parseCoords(q);
             if (c != null) {
                 Row r = new Row();
                 r.type = COORDS; r.place = c; r.icon = "navi_poi";
-                r.title = "Go to These Coordinates"; r.sub = c.coords();
+                r.title = Lang.t("Go to These Coordinates"); r.sub = c.coords();
                 rows.add(r);
             }
             List<Place> seen = new ArrayList<Place>();
@@ -218,8 +206,8 @@ public final class SearchActivity extends Activity {
             }
             Row s = new Row();
             s.type = STOCK; s.icon = "navi_search";
-            s.title = "Search the map for “" + q + "”";
-            s.sub = "Opens Gen5W NAVI Search";
+            s.title = String.format(Lang.t("Search the map for “%1$s”"), q);
+            s.sub = Lang.t("Opens Gen5W NAVI Search");
             rows.add(s);
         }
         if (field != null) field.invalidate();
@@ -247,8 +235,8 @@ public final class SearchActivity extends Activity {
         r.type = type; r.place = p;
         r.icon = type == HOME ? "navi_home" : "navi_office";
         String n = type == HOME ? "Home" : "Work";
-        r.title = n;
-        r.sub = p != null ? describe(p, n) : "Not set";
+        r.title = Lang.t(n);
+        r.sub = p != null ? describe(p, n) : Lang.t("Not set");
         return r;
     }
 
@@ -269,11 +257,11 @@ public final class SearchActivity extends Activity {
 
     private void open(Row r) {
         switch (r.type) {
-            case STOCK: StockNavi.stockSearch(this, query.trim()); break;
+            case STOCK: submit(); break;
             case EMPTY: break;
             default:
                 if (r.place == null) {
-                    dev.ccnc.common.Notice.show(this, "Hold a place and choose Set as " + (r.type == HOME ? "Home" : "Work"));
+                    dev.ccnc.common.Notice.show(this, Lang.t(r.type == HOME ? "Hold a place and choose Set as Home" : "Hold a place and choose Set as Work"));
                     return;
                 }
                 route(r.place);
@@ -282,10 +270,10 @@ public final class SearchActivity extends Activity {
 
     private void route(Place p) {
         if (StockNavi.route(this, p)) {
-            query = "";
+            query.clear();
             finish(); // the map comes to the front; Back from it returns to the hub
         } else {
-            dev.ccnc.common.Notice.show(this, "This place has no position");
+            dev.ccnc.common.Notice.show(this, Lang.t("This place has no position"));
         }
     }
 
@@ -294,22 +282,22 @@ public final class SearchActivity extends Activity {
         final Place p = r.place;
         final List<String> labels = new ArrayList<String>();
         final List<Runnable> acts = new ArrayList<Runnable>();
-        labels.add("Navigate"); acts.add(new Runnable() { @Override public void run() { route(p); } });
-        labels.add("Show on Map"); acts.add(new Runnable() { @Override public void run() { StockNavi.showOnMap(SearchActivity.this, p); } });
+        labels.add(Lang.t("Navigate")); acts.add(new Runnable() { @Override public void run() { route(p); } });
+        labels.add(Lang.t("Show on Map")); acts.add(new Runnable() { @Override public void run() { StockNavi.showOnMap(SearchActivity.this, p); } });
         if (r.type == HOME || r.type == WORK) {
-            labels.add(r.type == HOME ? "Clear Home" : "Clear Work");
+            labels.add(Lang.t(r.type == HOME ? "Clear Home" : "Clear Work"));
             acts.add(new Runnable() { @Override public void run() {
                 if (r.type == HOME) Places.setHome(SearchActivity.this, null); else Places.setWork(SearchActivity.this, null);
                 rebuild();
             } });
         } else {
             final boolean fav = Places.isFavorite(this, p);
-            labels.add(fav ? "Remove from Favorites" : "Add to Favorites");
+            labels.add(Lang.t(fav ? "Remove from Favorites" : "Add to Favorites"));
             acts.add(new Runnable() { @Override public void run() { Places.toggleFavorite(SearchActivity.this, p); rebuild(); } });
-            labels.add("Set as Home"); acts.add(new Runnable() { @Override public void run() { Places.setHome(SearchActivity.this, p); rebuild(); } });
-            labels.add("Set as Work"); acts.add(new Runnable() { @Override public void run() { Places.setWork(SearchActivity.this, p); rebuild(); } });
+            labels.add(Lang.t("Set as Home")); acts.add(new Runnable() { @Override public void run() { Places.setHome(SearchActivity.this, p); rebuild(); } });
+            labels.add(Lang.t("Set as Work")); acts.add(new Runnable() { @Override public void run() { Places.setWork(SearchActivity.this, p); rebuild(); } });
             if (query.isEmpty() && tab == TAB_RECENT) {
-                labels.add("Remove from Recent");
+                labels.add(Lang.t("Remove from Recent"));
                 acts.add(new Runnable() { @Override public void run() { Places.removeRecent(SearchActivity.this, p); rebuild(); } });
             }
         }
@@ -333,19 +321,20 @@ public final class SearchActivity extends Activity {
             icon(c, "navi_search", 22, (h - 52) / 2f, 52);
             float tx = 92, maxW = w - tx - (query.isEmpty() ? 30 : 110);
             if (query.isEmpty()) {
-                txtMid(c, "Name, Address or Coordinates", tx, h / 2f, 30, Palette.HINT, Fonts.REGULAR, Paint.Align.LEFT, maxW);
+                txtMid(c, Lang.t("Name, Address or Coordinates"), tx, h / 2f, 30, Palette.HINT, Fonts.REGULAR, Paint.Align.LEFT, maxW);
             } else {
                 // Show the end of a long query, with a caret after it.
                 text.setTypeface(Fonts.get(getContext(), Fonts.SEMIBOLD));
                 text.setTextSize(X(32));
-                String t = query;
+                String t = query.text();
+                int len = t.length();
                 while (t.length() > 1 && text.measureText(t) > X(maxW - 12)) t = t.substring(1);
-                if (t.length() != query.length()) t = "…" + t.substring(Math.min(1, t.length()));
+                if (t.length() != len) t = "…" + t.substring(Math.min(1, t.length()));
                 txtMid(c, t, tx, h / 2f, 32, Palette.TEXT, Fonts.SEMIBOLD, Paint.Align.LEFT, 0);
                 float cx = tx + text.measureText(t) / k + 4;
                 fill.setColor(Palette.ACCENT);
                 c.drawRect(X(cx), X(h / 2f - 20), X(cx + 3), X(h / 2f + 20), fill);
-                int i = box(w - 96, 0, 96, h, new Runnable() { @Override public void run() { query = ""; rebuild(); } }, null);
+                int i = box(w - 96, 0, 96, h, new Runnable() { @Override public void run() { query.clear(); rebuild(); } }, null);
                 if (isDown(i)) { fill.setColor(Palette.PRESS); c.drawCircle(X(w - 50), X(h / 2f), X(30), fill); }
                 txtMid(c, "✕", w - 50, h / 2f, 28, Palette.SUBTEXT, Fonts.REGULAR, Paint.Align.CENTER, 0);
             }
@@ -358,18 +347,19 @@ public final class SearchActivity extends Activity {
 
         @Override protected void paint(Canvas c) {
             float h = H(), x = 0;
-            if (!query.trim().isEmpty()) {
-                txtMid(c, "Results", 6, h / 2f, 30, Palette.TEXT, Fonts.SEMIBOLD, Paint.Align.LEFT, 0);
+            if (!query.isEmpty()) {
+                txtMid(c, Lang.t("Results"), 6, h / 2f, 30, Palette.TEXT, Fonts.SEMIBOLD, Paint.Align.LEFT, 0);
                 x = 200;
             }
-            x = chip(c, x, h, "Recent", query.trim().isEmpty() && tab == TAB_RECENT, new Runnable() { @Override public void run() { tab = TAB_RECENT; query = ""; rebuild(); } });
-            x = chip(c, x, h, "Favorites", query.trim().isEmpty() && tab == TAB_FAVORITES, new Runnable() { @Override public void run() { tab = TAB_FAVORITES; query = ""; rebuild(); } });
+            x = chip(c, x, h, "Recent", query.isEmpty() && tab == TAB_RECENT, new Runnable() { @Override public void run() { tab = TAB_RECENT; query.clear(); rebuild(); } });
+            x = chip(c, x, h, "Favorites", query.isEmpty() && tab == TAB_FAVORITES, new Runnable() { @Override public void run() { tab = TAB_FAVORITES; query.clear(); rebuild(); } });
             chip(c, x, h, "Categories", false, new Runnable() { @Override public void run() {
                 startActivity(new Intent(SearchActivity.this, CategoriesActivity.class));
             } });
         }
 
         private float chip(Canvas c, float x, float h, String label, boolean on, Runnable tap) {
+            label = Lang.t(label);
             text.setTypeface(Fonts.get(getContext(), Fonts.SEMIBOLD));
             text.setTextSize(X(26));
             float w = text.measureText(label) / k + 56;

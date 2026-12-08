@@ -28,7 +28,7 @@
     <uses-permission android:name="com.hkmc.permission.WRITE_MODE" />
 
     <application android:name="dev.ccnc.common.CcncApp"
-        android:label="Settings"
+        android:label="@string/settings_app_name"
         android:icon="@drawable/ic_launcher"
         android:theme="@style/SettingsTheme"
         android:hardwareAccelerated="true"

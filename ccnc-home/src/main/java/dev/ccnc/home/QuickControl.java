@@ -28,10 +28,12 @@ import java.util.Arrays;
 import java.util.List;
 
 import dev.ccnc.common.Fonts;
+import dev.ccnc.common.Lang;
 import dev.ccnc.common.Palette;
 import dev.ccnc.common.Profiles;
 import dev.ccnc.common.QuickCar;
 import dev.ccnc.common.WeatherFeed;
+import dev.ccnc.common.WeatherLabels;
 
 /**
  * ccNC's Quick Control: swipe down from the top edge of the screen, over any app (CarPlay and Android Auto
@@ -93,7 +95,7 @@ final class QuickControl {
         if (W_MEDIA.equals(w)) return "Now Playing";
         if (W_PROFILES.equals(w)) return "Profiles";
         if (W_DAYNIGHT.equals(w)) return "Day/Night";
-        if (W_WEATHER.equals(w)) return "Weather";
+        if (W_WEATHER.equals(w)) return Lang.t("Weather");
         if (W_CLIMATE.equals(w)) return "Climate";
         return w;
     }
@@ -374,7 +376,7 @@ final class QuickControl {
                 final Bitmap[] photos = new Bitmap[3];
                 for (int i = 0; i < 3; i++) { names[i] = Profiles.name(ctx, i); photos[i] = dev.ccnc.common.ProfileCache.photo(ctx, i, false); }
                 SharedPreferences hp = HomePrefs.shared(ctx);
-                final String w = (hp.getString("weather_temp", "") + "  " + hp.getString("weather_cond", "")).trim();
+                final String w = (hp.getString("weather_temp", "") + "  " + WeatherClient.displayCondition(hp)).trim();
                 post(new Runnable() { @Override public void run() {
                     auto = a; quiet = q; bright = b; brightMin = bm; navi = n; naviFx = f; activeProfile = act;
                     naviMax = QuickCar.volumeMax(QuickCar.NAVI); fxMax = QuickCar.volumeMax(QuickCar.NAVI_FX);
@@ -773,8 +775,9 @@ final class QuickControl {
         private void weatherWidget(Canvas c, RectF t, int r) {
             float k = k();
             WeatherFeed.Report w = wx;
+            String condition = w == null ? "" : WeatherLabels.condition(w.code, w.condition);
             if (r == 1) {
-                String line = w != null && w.hasTemp() ? (w.temp(w.tempC) + "  " + w.condition).trim() : weather;
+                String line = w != null && w.hasTemp() ? (w.temp(w.tempC) + "  " + condition).trim() : weather;
                 label(c, line.isEmpty() ? "--" : line, t.right - 22 * k, t.centerY() + 10 * k, 24, Palette.SUBTEXT, Paint.Align.RIGHT);
                 return;
             }
@@ -783,17 +786,17 @@ final class QuickControl {
             if (ic != null) c.drawBitmap(ic, null, ir, img);
             float x = ic != null ? ir.right + 22 * k : t.left + 22 * k;
             if (w == null || !w.hasTemp()) {
-                label(c, "Weather", x, t.top + 86 * k, 28, ink(), Paint.Align.LEFT);
-                label(c, weather.isEmpty() ? "No weather data yet" : weather, x, t.top + 124 * k, 22, Palette.SUBTEXT, Paint.Align.LEFT);
+                label(c, Lang.t("Weather"), x, t.top + 86 * k, 28, ink(), Paint.Align.LEFT);
+                label(c, weather.isEmpty() ? Lang.t("No weather data yet") : weather, x, t.top + 124 * k, 22, Palette.SUBTEXT, Paint.Align.LEFT);
                 return;
             }
             float avail = t.right - 22 * k - x;
             label(c, w.temp(w.tempC), x, t.top + 92 * k, 52, ink(), Paint.Align.LEFT);
-            label(c, TextUtils.ellipsize(w.condition, textPaint(24), avail, TextUtils.TruncateAt.END).toString(), x, t.top + 130 * k, 24, ink(), Paint.Align.LEFT);
+            label(c, TextUtils.ellipsize(condition, textPaint(24), avail, TextUtils.TruncateAt.END).toString(), x, t.top + 130 * k, 24, ink(), Paint.Align.LEFT);
             label(c, TextUtils.ellipsize(w.place, textPaint(22), avail, TextUtils.TruncateAt.END).toString(), x, t.top + 162 * k, 22, Palette.SUBTEXT, Paint.Align.LEFT);
             if (!w.days.isEmpty()) {   // today's high / low, top right
                 WeatherFeed.Day d = w.days.get(0);
-                if (!Double.isNaN(d.maxC)) label(c, "H " + deg(w, d.maxC) + "  L " + deg(w, d.minC), t.right - 22 * k, t.top + 50 * k, 22, Palette.SUBTEXT, Paint.Align.RIGHT);
+                if (!Double.isNaN(d.maxC)) label(c, Lang.t("H") + " " + deg(w, d.maxC) + "  " + Lang.t("L") + " " + deg(w, d.minC), t.right - 22 * k, t.top + 50 * k, 22, Palette.SUBTEXT, Paint.Align.RIGHT);
             }
             if (r < 4) return;
             fill.setColor(Palette.DIVIDER);
@@ -802,7 +805,7 @@ final class QuickControl {
             for (int i = 0; i < 3 && start + i < w.days.size(); i++) {
                 WeatherFeed.Day d = w.days.get(start + i);
                 float cy = t.top + (230 + i * 62) * k;
-                label(c, dayName(d.time), t.left + 22 * k, cy + 9 * k, 24, ink(), Paint.Align.LEFT);
+                label(c, WeatherLabels.dayLabel(d.time, false), t.left + 22 * k, cy + 9 * k, 24, ink(), Paint.Align.LEFT);
                 Bitmap di = wxIcon(d.condition, false);
                 if (di != null) c.drawBitmap(di, null, new RectF(t.centerX() - 26 * k, cy - 26 * k, t.centerX() + 26 * k, cy + 26 * k), img);
                 label(c, deg(w, d.maxC) + " / " + deg(w, d.minC), t.right - 22 * k, cy + 9 * k, 24, Palette.SUBTEXT, Paint.Align.RIGHT);
@@ -820,14 +823,6 @@ final class QuickControl {
             boolean night = now && (h < 6 || h >= 19);
             Bitmap b = dev.ccnc.common.Art.weather(getContext(), n + (night ? "_night" : "_day"));
             return b != null ? b : dev.ccnc.common.Art.weather(getContext(), n + "_day");
-        }
-
-        private String dayName(String time) {
-            if (time == null || time.length() < 8 || !time.substring(0, 8).matches("\\d{8}")) return "";
-            java.util.Calendar cal = java.util.Calendar.getInstance();
-            cal.clear();
-            cal.set(Integer.parseInt(time.substring(0, 4)), Integer.parseInt(time.substring(4, 6)) - 1, Integer.parseInt(time.substring(6, 8)));
-            return new String[]{"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"}[cal.get(java.util.Calendar.DAY_OF_WEEK) - 1];
         }
 
         // ---- Climate: Small (both temperatures), Medium (driver and passenger, with on / AUTO / fan), Large (bigger,

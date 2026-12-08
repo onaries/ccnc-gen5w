@@ -154,8 +154,8 @@ final class SeatOverlay implements Climate.Source.Listener, ClimateView.Callback
                 datc.sendChanges(vehicleState, state); // shown at once; the car's reading takes over once it matches
             } else {
                 if (vehicleState != null) state = vehicleState.copy();
-                dev.ccnc.common.Notice.warn(app, control ? "This car doesn't allow climate control from the head unit"
-                        : "View only: turn on Vehicle control in Climate to change settings");
+                dev.ccnc.common.Notice.warn(app, app.getString(control ? R.string.vehicle_control_unavailable
+                        : R.string.overlay_control_off));
             }
         } else {
             source.apply(state);

@@ -10,10 +10,10 @@ import android.text.TextUtils;
 import android.view.MotionEvent;
 import android.view.View;
 
-import java.util.Calendar;
-
 import dev.ccnc.common.Art;
 import dev.ccnc.common.Fonts;
+import dev.ccnc.common.Lang;
+import dev.ccnc.common.WeatherLabels;
 
 /**
  * ccNC Weather scene (WEATHER.Main) painted in 1920 x 720 screen coordinates: location row, then the
@@ -28,14 +28,6 @@ final class WeatherView extends View {
     private static int white() { return dev.ccnc.common.Palette.LIGHT ? dev.ccnc.common.Palette.TEXT : 0xFFFFFFFF; }
     /** Secondary values: the vendor's translucent white in dark themes, the theme's subtext in light ones. */
     private static int dim() { return dev.ccnc.common.Palette.LIGHT ? dev.ccnc.common.Palette.SUBTEXT : DIM_DARK; }
-    private static final String[] TEXT = {"", "Clear", "Few Clouds", "Broken Clouds", "Overcast", "Cloudy, Clearing Later",
-            "Clear, Cloudy Later", "Showers", "Showers", "Showers", "Rain", "Rain", "Rain", "Rain", "Rain",
-            "Rain, Clear Later", "Rain, Clear Later", "Rain, Clear Later", "Snow", "Snow", "Snow", "Snow", "Snow",
-            "Snow, Clear Later", "Snow, Clear Later", "Snow, Clear Later", "Sleet", "Sleet", "Sleet", "Sleet", "Sleet",
-            "Sleet", "Sleet", "Sleet", "Sleet", "Sleet", "Sleet, Clear Later", "Sleet, Clear Later", "Sleet, Clear Later",
-            "Thunderstorms", "Misty"};
-    private static final String[] DAYS = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
-    private static final String[] MONTHS = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
 
     private Feed.Data data;
     boolean forecastTab = true;
@@ -85,14 +77,6 @@ final class WeatherView extends View {
 
     private static String pct(double v) { return Double.isNaN(v) ? "" : Math.round(v) + "%"; }
 
-    private static String dayLabel(String t) {
-        if (t == null || t.length() < 8 || !t.substring(0, 8).matches("\\d{8}")) return "";
-        Calendar c = Calendar.getInstance();
-        c.clear();
-        c.set(Integer.parseInt(t.substring(0, 4)), Integer.parseInt(t.substring(4, 6)) - 1, Integer.parseInt(t.substring(6, 8)));
-        return DAYS[c.get(Calendar.DAY_OF_WEEK) - 1] + ", " + MONTHS[c.get(Calendar.MONTH)] + " " + c.get(Calendar.DAY_OF_MONTH);
-    }
-
     @Override public boolean onTouchEvent(MotionEvent e) {
         if (e.getAction() == MotionEvent.ACTION_UP && e.getY() < X(94)) {
             float x = e.getX() / k;
@@ -107,8 +91,8 @@ final class WeatherView extends View {
     @Override protected void onDraw(Canvas c) {
         k = Math.min(getWidth() / DW, getHeight() / DH);
         // Status-bar tab bar: Forecast | Today
-        txt(c, "Forecast", 560, 47, 400, 32, forecastTab ? white() : dim(), Fonts.SEMIBOLD, Paint.Align.CENTER);
-        txt(c, "Today", 960, 47, 400, 32, forecastTab ? dim() : white(), Fonts.SEMIBOLD, Paint.Align.CENTER);
+        txt(c, Lang.t("Forecast"), 560, 47, 400, 32, forecastTab ? white() : dim(), Fonts.SEMIBOLD, Paint.Align.CENTER);
+        txt(c, Lang.t("Today"), 960, 47, 400, 32, forecastTab ? dim() : white(), Fonts.SEMIBOLD, Paint.Align.CENTER);
         if (data == null) return;
 
         // Location row
@@ -126,9 +110,9 @@ final class WeatherView extends View {
         for (int i = 0; i < 6 && i < data.days.size(); i++) {
             Feed.Slot s = data.days.get(i);
             float x = ox + i * 308 + 20;
-            txt(c, dayLabel(s.time), x, oy + 40, 252, 32, white(), Fonts.REGULAR, Paint.Align.CENTER);
+            txt(c, WeatherLabels.dayLabel(s.time, true), x, oy + 40, 252, 32, white(), Fonts.REGULAR, Paint.Align.CENTER);
             img(c, wx(s.icon, false), x + 58, oy + 104, 136, 136);
-            if (s.icon > 0 && s.icon < TEXT.length) txt(c, TEXT[s.icon], x, oy + 289, 252, 32, white(), Fonts.REGULAR, Paint.Align.CENTER);
+            txt(c, WeatherLabels.condition(s.icon), x, oy + 289, 252, 32, white(), Fonts.REGULAR, Paint.Align.CENTER);
             String mx = temp(s.temp), mn = Double.isNaN(s.min) ? "" : "/ " + temp(s.min);
             text.setTypeface(Fonts.get(getContext(), Fonts.REGULAR));
             text.setTextSize(X(32));
@@ -156,14 +140,14 @@ final class WeatherView extends View {
         img(c, line, 1426, oy, 3, 446);
         // Now
         Feed.Slot n = slot(0);
-        txt(c, "Now", 153, oy + 20 + 24, 684, 40, white(), Fonts.REGULAR, Paint.Align.CENTER);
+        txt(c, Lang.t("Now"), 153, oy + 20 + 24, 684, 40, white(), Fonts.REGULAR, Paint.Align.CENTER);
         if (n != null) {
             img(c, wx(n.icon, n.dayNight == 1), 153, oy + 107, 296, 296);
             txt(c, temp(n.temp), 469, oy + 107 + 40, 368, 60, white(), Fonts.REGULAR, Paint.Align.CENTER);
-            if (n.icon > 0 && n.icon < TEXT.length) txt(c, TEXT[n.icon], 469, oy + 107 + 108 + 40, 368, 32, white(), Fonts.REGULAR, Paint.Align.CENTER);
+            txt(c, WeatherLabels.condition(n.icon), 469, oy + 107 + 108 + 40, 368, 32, white(), Fonts.REGULAR, Paint.Align.CENTER);
         }
-        later(c, 979, "3 Hours Later", slot(1), oy);
-        later(c, 1447, "6 Hours Later", slot(2), oy);
+        later(c, 979, Lang.t("3 Hours Later"), slot(1), oy);
+        later(c, 1447, Lang.t("6 Hours Later"), slot(2), oy);
     }
 
     private void later(Canvas c, float x, String title, Feed.Slot s, float oy) {
@@ -172,7 +156,7 @@ final class WeatherView extends View {
         if (s == null) return;
         Bitmap b = wx(s.icon, s.dayNight == 1);
         if (b != null) img(c, b, ix + (405 - b.getWidth()) / 2f, iy + 48 + 5 + (168 - b.getHeight()) / 2f, 0, 0);
-        if (s.icon > 0 && s.icon < TEXT.length) txt(c, TEXT[s.icon], ix, iy + 48 + 5 + 168 + 11 + 37, 405, 32, white(), Fonts.REGULAR, Paint.Align.CENTER);
+        txt(c, WeatherLabels.condition(s.icon), ix, iy + 48 + 5 + 168 + 11 + 37, 405, 32, white(), Fonts.REGULAR, Paint.Align.CENTER);
         float py = iy + 48 + 5 + 168 + 11 + 74 + 21, cy = py + 39;
         img(c, Art.weather(getContext(), "we_ic_temp"), ix + 50, cy - 16, 32, 32);
         txt(c, temp(s.temp), ix + 86, cy, 94, 32, dim(), Fonts.REGULAR, Paint.Align.CENTER);

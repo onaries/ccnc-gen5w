@@ -153,14 +153,14 @@ public final class MainActivity extends Activity implements Climate.Source.Liste
                 held(seats);
                 datc.sendChanges(vehicleState, seats);
                 state = seats;
-                if (frontTapped) dev.ccnc.common.Notice.show(this, "This car's climate is set with its own buttons. Seats can be changed here.");
+                if (frontTapped) dev.ccnc.common.Notice.show(this, getString(R.string.front_panel_unavailable));
             } else if (control && vehicleState != null) {
                 held(state);
                 datc.sendChanges(vehicleState, state); // shown at once; the car's reading takes over once it matches
             } else { // view only: put back what the car reports
                 if (vehicleState != null) state = vehicleState.copy();
-                dev.ccnc.common.Notice.warn(this, control ? "This car doesn't allow climate control from the head unit"
-                        : "View only: turn on Vehicle control to change settings");
+                dev.ccnc.common.Notice.warn(this, getString(control ? R.string.vehicle_control_unavailable
+                        : R.string.vehicle_control_off));
             }
         } else {
             source.apply(state);
@@ -173,22 +173,21 @@ public final class MainActivity extends Activity implements Climate.Source.Liste
         g.setCornerRadius(Palette.px(this, 18));
         g.setColor(control ? Palette.ACCENT_DIM : Palette.CARD);
         controlPill.setBackground(g);
-        controlPill.setText(control ? "Vehicle control: ON" : "Vehicle control: OFF");
+        controlPill.setText(control ? R.string.vehicle_control_on_status : R.string.vehicle_control_off_status);
         controlPill.setTextColor(control ? Palette.TEXT : Palette.SUBTEXT);
     }
 
     private void toggleControl() {
         if (control) { setControl(false); return; }
         if (!datc.supportsControl()) {
-            dev.ccnc.common.Notice.warn(this, "This car doesn't allow climate control from the head unit");
+            dev.ccnc.common.Notice.warn(this, getString(R.string.vehicle_control_unavailable));
             return;
         }
         new android.app.AlertDialog.Builder(this, android.app.AlertDialog.THEME_HOLO_DARK)
-                .setTitle("Control the car's climate?")
-                .setMessage("ccNC Climate will change the car's climate and seat settings when you tap them. "
-                        + "Turn it off again from this switch.")
-                .setNegativeButton("Cancel", null)
-                .setPositiveButton("Turn on", new android.content.DialogInterface.OnClickListener() {
+                .setTitle(R.string.confirm_vehicle_control_title)
+                .setMessage(R.string.confirm_vehicle_control_body)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.enable_vehicle_control, new android.content.DialogInterface.OnClickListener() {
                     @Override public void onClick(android.content.DialogInterface d, int w) { setControl(true); }
                 }).show();
     }

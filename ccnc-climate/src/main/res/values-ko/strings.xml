@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">공조</string>
+    <string name="climate_auto">자동</string>
+    <string name="climate_off">끄기</string>
+    <string name="climate_off_status">꺼짐</string>
+    <string name="climate_ac">에어컨</string>
+    <string name="climate_heat">난방</string>
+    <string name="climate_sync">동기화</string>
+    <string name="climate_driver_only">운전석만</string>
+    <string name="temperature_low">최저</string>
+    <string name="temperature_high">최고</string>
+    <string name="seats_unavailable">이 차량에는 시트 열선과 통풍 기능이 없어요.</string>
+    <string name="seat_driver">운전석</string>
+    <string name="seat_passenger">동승석</string>
+    <string name="seats_rear">뒷좌석</string>
+    <string name="seat_left">왼쪽</string>
+    <string name="seat_right">오른쪽</string>
+    <string name="steering_wheel">핸들 열선</string>
+    <string name="front_panel_unavailable">공조는 차량의 버튼으로 조절하세요. 시트 설정은 여기서 바꿀 수 있어요.</string>
+    <string name="vehicle_control_unavailable">이 차량은 화면에서 공조를 제어할 수 없어요.</string>
+    <string name="vehicle_control_off">보기 전용이에요. 설정을 바꾸려면 차량 제어를 켜세요.</string>
+    <string name="overlay_control_off">보기 전용이에요. 설정을 바꾸려면 공조 앱에서 차량 제어를 켜세요.</string>
+    <string name="vehicle_control_on_status">차량 제어: 켜짐</string>
+    <string name="vehicle_control_off_status">차량 제어: 꺼짐</string>
+    <string name="confirm_vehicle_control_title">차량 공조를 제어할까요?</string>
+    <string name="confirm_vehicle_control_body">ccNC 공조 화면에서 버튼을 누르면 차량의 공조와 시트 설정이 바뀌어요. 이 스위치에서 다시 끌 수 있어요.</string>
+    <string name="enable_vehicle_control">켜기</string>
+</resources>

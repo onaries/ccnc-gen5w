@@ -1,0 +1,4 @@
+<resources>
+    <string name="settings_app_name">Settings</string>
+    <string-array name="korean_labels"/>
+</resources>

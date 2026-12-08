@@ -429,7 +429,7 @@ public class HomeActivity extends Activity implements CardView.Listener, Welcome
         String[] d = weather.details();
         android.graphics.Bitmap icon = weather.icon();
         if (demo && d[1].isEmpty()) {
-            d = new String[]{"Few Clouds", "12\u00b0C", "Seoul"};
+            d = new String[]{dev.ccnc.common.WeatherLabels.condition(2), "12\u00b0C", "Seoul"};
             icon = dev.ccnc.common.Art.weather(this, "few_clouds_day");
         }
         if (icon == null) icon = dev.ccnc.common.Art.icon(this, "weather"); // no condition yet: the app icon

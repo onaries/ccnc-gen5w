@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Climate</string>
+    <string name="climate_auto">AUTO</string>
+    <string name="climate_off">OFF</string>
+    <string name="climate_off_status">OFF</string>
+    <string name="climate_ac">A/C</string>
+    <string name="climate_heat">HEAT</string>
+    <string name="climate_sync">SYNC</string>
+    <string name="climate_driver_only">DRIVER ONLY</string>
+    <string name="temperature_low">LO</string>
+    <string name="temperature_high">HI</string>
+    <string name="seats_unavailable">This car has no seat heating or ventilation</string>
+    <string name="seat_driver">Driver</string>
+    <string name="seat_passenger">Passenger</string>
+    <string name="seats_rear">Rear Seats</string>
+    <string name="seat_left">Left</string>
+    <string name="seat_right">Right</string>
+    <string name="steering_wheel">Steering Wheel</string>
+    <string name="front_panel_unavailable">This car\'s climate is set with its own buttons. Seats can be changed here.</string>
+    <string name="vehicle_control_unavailable">This car doesn\'t allow climate control from the head unit</string>
+    <string name="vehicle_control_off">View only: turn on Vehicle control to change settings</string>
+    <string name="overlay_control_off">View only: turn on Vehicle control in Climate to change settings</string>
+    <string name="vehicle_control_on_status">Vehicle control: ON</string>
+    <string name="vehicle_control_off_status">Vehicle control: OFF</string>
+    <string name="confirm_vehicle_control_title">Control the car\'s climate?</string>
+    <string name="confirm_vehicle_control_body">ccNC Climate will change the car\'s climate and seat settings when you tap them. Turn it off again from this switch.</string>
+    <string name="enable_vehicle_control">Turn on</string>
+</resources>

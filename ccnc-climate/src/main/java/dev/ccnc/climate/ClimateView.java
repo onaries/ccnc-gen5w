@@ -15,6 +15,7 @@ import java.util.List;
 
 import dev.ccnc.common.Art;
 import dev.ccnc.common.Fonts;
+import dev.ccnc.common.Lang;
 import dev.ccnc.common.Palette;
 
 /**
@@ -319,11 +320,20 @@ final class ClimateView extends View {
         final float l = 738f, t = 57f;
         img(c, "clm_bg_pop_fan", l, t, 446f, 255);
         boolean off = !s.power || (s.blower == 0 && !s.auto);
-        img(c, off ? "clm_ic_pop_fan_02_off" : "clm_ic_pop_fan_02_down", l, t, 89f, 255);
+        if (off && Lang.korean()) {
+            // Keep the stock fan artwork above row 54; the English OFF is baked into the pixels below it.
+            int save = c.save();
+            c.clipRect(ox + l * k, oy + t * k, ox + (l + 89f) * k, oy + (t + 54f) * k);
+            img(c, "clm_ic_pop_fan_02_off", l, t, 89f, 255);
+            c.restoreToCount(save);
+            label(c, getContext().getString(R.string.climate_off_status), l + 44.5f, t + 63f, 18f, Palette.SUBTEXT, Fonts.REGULAR);
+        } else {
+            img(c, off ? "clm_ic_pop_fan_02_off" : "clm_ic_pop_fan_02_down", l, t, 89f, 255);
+        }
         img(c, "clm_ic_pop_fan_02_up", l + 357f, t, 89f, 255);
-        String level = off ? "OFF" : String.valueOf(Math.max(1, s.blower));
+        String level = off ? getContext().getString(R.string.climate_off_status) : String.valueOf(Math.max(1, s.blower));
         if (s.auto && !off) {
-            label(c, "AUTO", l + 89f + 134f, t + 17f, 20f, Palette.TEXT, Fonts.REGULAR);
+            label(c, getContext().getString(R.string.climate_auto), l + 89f + 134f, t + 17f, 20f, Palette.TEXT, Fonts.REGULAR);
             label(c, level, l + 89f + 134f, t + 30f + 29f, 48f, Palette.TEXT, Fonts.REGULAR);
         } else {
             label(c, level, l + 89f + 134f, t + 44f, off ? 40f : 60f, Palette.TEXT, Fonts.REGULAR);
@@ -346,8 +356,13 @@ final class ClimateView extends View {
         img(c, "clm_ic_up_red", l + 28f, t, 64f, a);
         img(c, "clm_ic_down_blue", l + 28f, t + 356f, 64f, a);
         String txt;
-        if (!driver && s.driverOnly && s.power) txt = "OFF";   // Driver Only: the passenger side is off
-        else txt = s.range.text(v, s.celsius);   // LO / HI past the setpoints this car accepts (TempRange)
+        if (!driver && s.driverOnly && s.power) {
+            txt = getContext().getString(R.string.climate_off_status);
+        } else {
+            int limit = s.range.level(v, s.celsius);
+            txt = limit == 0 ? s.range.text(v, s.celsius)
+                    : getContext().getString(limit < 0 ? R.string.temperature_low : R.string.temperature_high);
+        }
         label(c, txt, l + 60f, t + 171f + 39f, 48f, enabled ? Palette.TEXT : Palette.HINT, Fonts.REGULAR);
         // One step of the car's own scale (0.5 C, or 1 F on a Fahrenheit car), never past LO or HI.
         hit(grow(box(l + 28f, t, 64f, 64f), 16f), true, new Runnable() { @Override public void run() { step(driver, 1); } });
@@ -471,7 +486,7 @@ final class ClimateView extends View {
         boolean leftSeat = rhd ? eq.passengerSeat() : eq.driverSeat(), rightSeat = rhd ? eq.driverSeat() : eq.passengerSeat();
 
         if (!leftSeat && !rightSeat && !middle) {
-            label(c, "This car has no seat heating or ventilation", 960f, 340f, 34f, Palette.SUBTEXT, Fonts.REGULAR);
+            label(c, getContext().getString(R.string.seats_unavailable), 960f, 340f, 34f, Palette.SUBTEXT, Fonts.REGULAR);
             return;
         }
 
@@ -488,7 +503,7 @@ final class ClimateView extends View {
             boolean tight = rowHeat && rowVent && eq.wheel;
             float tw = tight ? 180f : 220f, th = tw * 146f / 280f;
             if (rl || rr) {
-                label(c, "Rear Seats", cx, 140f, 32f, Palette.TEXT, Fonts.SEMIBOLD);
+                label(c, getContext().getString(R.string.seats_rear), cx, 140f, 32f, Palette.TEXT, Fonts.SEMIBOLD);
                 float lx = rr ? 955f - tw : 960f - tw / 2f, rx = rl ? 965f : 960f - tw / 2f;
                 float y = tight ? 180f : 200f;
                 if (rowHeat) {
@@ -501,12 +516,12 @@ final class ClimateView extends View {
                     if (eq.rrVent) seatTile(c, rx, y, tw, 150f, 3, false, null);
                     y += th + 10f;
                 }
-                if (rl) label(c, "Left", lx + tw / 2f, y + 16f, 26f, Palette.SUBTEXT, Fonts.REGULAR);
-                if (rr) label(c, "Right", rx + tw / 2f, y + 16f, 26f, Palette.SUBTEXT, Fonts.REGULAR);
+                if (rl) label(c, getContext().getString(R.string.seat_left), lx + tw / 2f, y + 16f, 26f, Palette.SUBTEXT, Fonts.REGULAR);
+                if (rr) label(c, getContext().getString(R.string.seat_right), rx + tw / 2f, y + 16f, 26f, Palette.SUBTEXT, Fonts.REGULAR);
             }
             if (eq.wheel) {
                 float wy = !(rl || rr) ? 200f : tight ? 486f : 440f;
-                label(c, "Steering Wheel", cx, wy - 42f, 32f, Palette.TEXT, Fonts.SEMIBOLD);
+                label(c, getContext().getString(R.string.steering_wheel), cx, wy - 42f, 32f, Palette.TEXT, Fonts.SEMIBOLD);
                 wheelTile(c, cx - tw / 2f, wy, tw, 150f);
             }
         }
@@ -522,7 +537,7 @@ final class ClimateView extends View {
         float ax = left ? artX : btnX;   // right half: art right of its buttons
         float bx = left ? btnX : artX;
         img(c, art, ax, 190f, 300f, 255);
-        label(c, driver ? "Driver" : "Passenger", ax + 150f, 140f, 32f, Palette.TEXT, Fonts.SEMIBOLD);
+        label(c, getContext().getString(driver ? R.string.seat_driver : R.string.seat_passenger), ax + 150f, 140f, 32f, Palette.TEXT, Fonts.SEMIBOLD);
         if (heat && vent) {
             seatTile(c, bx, 200f, 240f, 150f, seat, true, null);
             seatTile(c, bx, 360f, 240f, 150f, seat, false, null);
@@ -635,14 +650,15 @@ final class ClimateView extends View {
             s.auto = !s.auto; s.power = true; } };
         if (eq.auto) {
             float ax = slot(i++, n, 282f, bw);
-            if (s.autoLevels) levelToggle(c, ax, 637f, bw, "AUTO", autoOn ? s.autoStep : 0, autoTap);
-            else toggle(c, ax, 637f, bw, "AUTO", autoOn, autoTap);
+            String caption = getContext().getString(R.string.climate_auto);
+            if (s.autoLevels) levelToggle(c, ax, 637f, bw, caption, autoOn ? s.autoStep : 0, autoTap);
+            else toggle(c, ax, 637f, bw, caption, autoOn, autoTap);
         }
 
         boolean off = !s.power || (s.blower == 0 && !s.auto);
         float ofx = slot(i++, n, 554f, bw);
         RectF offBox = box(ofx, 637f, bw, 86f);
-        label(c, "OFF", ofx + bw / 2f, 620f + 35f + 23.5f, 30f, Palette.TEXT, Fonts.REGULAR);
+        label(c, getContext().getString(R.string.climate_off), ofx + bw / 2f, 620f + 35f + 23.5f, 30f, Palette.TEXT, Fonts.REGULAR);
         hit(offBox, true, new Runnable() { @Override public void run() { s.auto = false; s.blower = 0; s.power = false; } });
 
         // Seats: opens the seat popup (rear seats and wheel included).
@@ -668,13 +684,13 @@ final class ClimateView extends View {
         }
         if (s.modeKnown) hit(pv, false, new Runnable() { @Override public void run() { popup = !popup; } });
 
-        toggle(c, slot(i++, n, 1502f, bw), 637f, bw, "A/C", s.ac && s.power, new Runnable() { @Override public void run() { s.ac = !s.ac; } });
+        toggle(c, slot(i++, n, 1502f, bw), 637f, bw, getContext().getString(R.string.climate_ac), s.ac && s.power, new Runnable() { @Override public void run() { s.ac = !s.ac; } });
         // HEAT (EVs, the stock screen's rule): lit while the car reports heating, like the stock button.
-        if (s.heatAvail) toggle(c, slot(i++, n, 1768f, bw), 637f, bw, "HEAT", s.heat, new Runnable() { @Override public void run() {
+        if (s.heatAvail) toggle(c, slot(i++, n, 1768f, bw), 637f, bw, getContext().getString(R.string.climate_heat), s.heat, new Runnable() { @Override public void run() {
             s.heat = !s.heat; } });
-        if (eq.dual) toggle(c, slot(i++, n, 1768f, bw), 637f, bw, "SYNC", !s.dual, new Runnable() { @Override public void run() {
+        if (eq.dual) toggle(c, slot(i++, n, 1768f, bw), 637f, bw, getContext().getString(R.string.climate_sync), !s.dual, new Runnable() { @Override public void run() {
             s.dual = !s.dual; if (!s.dual) s.passengerTemp = s.driverTemp; } });
-        if (drvOnly) toggle(c, slot(i++, n, 1768f, bw), 637f, bw, "DRIVER ONLY", s.driverOnly && s.power, new Runnable() { @Override public void run() {
+        if (drvOnly) toggle(c, slot(i++, n, 1768f, bw), 637f, bw, getContext().getString(R.string.climate_driver_only), s.driverOnly && s.power, new Runnable() { @Override public void run() {
             s.driverOnly = !s.driverOnly; } });
     }
 

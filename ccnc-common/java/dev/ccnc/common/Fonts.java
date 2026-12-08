@@ -25,6 +25,8 @@ public final class Fonts {
     public static final int NUMERIC_SEMIBOLD = 4;
 
     private static Typeface[] faces = new Typeface[5];
+    private static final Typeface[] koreanFaces = new Typeface[3];
+    private static boolean facesKorean;
     private static String loadedBrand;
 
     private Fonts() {}
@@ -32,6 +34,7 @@ public final class Fonts {
     /** Firmware product prefixes (ro.build.product, as HMG-API's car maps list them) -> brand. */
     private static final String[][] PRODUCTS = {
             {"CVEV", "kia"},                                   // Kia EV6
+            {"NQ5", "kia"},                                    // Kia Sportage
             {"CEEV", "hyundai"}, {"NEEV", "hyundai"},           // Hyundai Ioniq 6 (CE) / Ioniq 5 (NE, incl. NEEV23)
     };
 
@@ -117,6 +120,11 @@ public final class Fonts {
     public static synchronized String fontName() { return packFont == null ? null : packFont.name; }
 
     public static synchronized Typeface get(Context c, int which) {
+        boolean korean = "ko".equals(c.getResources().getConfiguration().locale.getLanguage());
+        if (facesKorean != korean) {
+            facesKorean = korean;
+            faces = new Typeface[5];
+        }
         if (faces[which] != null) return faces[which];
         Typeface t = packFont == null ? null : fromPack(c, packFont.files[which], fontKey);
         if (t == null) t = brandFace(c, which);
@@ -125,7 +133,15 @@ public final class Fonts {
     }
 
     /** ccNC's own face for the car's brand (never a pack's). */
-    static Typeface brandFace(Context c, int which) {
+    static synchronized Typeface brandFace(Context c, int which) {
+        if (which <= BOLD && "ko".equals(c.getResources().getConfiguration().locale.getLanguage())) {
+            Typeface t = koreanFaces[which];
+            if (t == null) {
+                t = fromAsset(c, "fonts/ko/" + (which == REGULAR ? "NanumGothic.ttf" : "NanumGothicBold.ttf"));
+                if (t != null) koreanFaces[which] = t;
+            }
+            if (t != null) return t;
+        }
         Typeface t = fromAsset(c, "fonts/" + brand(c) + "/" + NAMES[which]);
         if (t == null) {
             if (which == BOLD) t = Typeface.create("sans-serif", Typeface.BOLD);

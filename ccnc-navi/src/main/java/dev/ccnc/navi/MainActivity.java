@@ -17,6 +17,7 @@ import java.util.List;
 
 import dev.ccnc.common.Bg;
 import dev.ccnc.common.Fonts;
+import dev.ccnc.common.Lang;
 import dev.ccnc.common.Palette;
 import dev.ccnc.common.Popup;
 
@@ -64,7 +65,7 @@ public final class MainActivity extends Activity {
         LinearLayout content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
         root.addView(content, new FrameLayout.LayoutParams(-1, -1));
-        content.addView(dev.ccnc.common.Chrome.topBar(this, "Navigation"));
+        content.addView(dev.ccnc.common.Chrome.topBar(this, getString(R.string.app_name)));
         hub = new Hub(this);
         content.addView(hub, new LinearLayout.LayoutParams(-1, 0, 1f));
         setContentView(root);
@@ -94,21 +95,21 @@ public final class MainActivity extends Activity {
         startActivity(new Intent(this, SearchActivity.class).putExtra(SearchActivity.EXTRA_TAB, tab));
     }
 
-    private void goSaved(Place p, String label) {
+    private void goSaved(Place p, String unsetMessage) {
         if (p != null) { StockNavi.route(this, p); return; }
-        dev.ccnc.common.Notice.warn(this, label + " isn't set: hold a place and choose Set as " + label);
+        dev.ccnc.common.Notice.warn(this, Lang.t(unsetMessage));
         search(SearchActivity.TAB_RECENT);
     }
 
     private void findCharger() {
         if (charger != null && charger.valid()) { StockNavi.route(this, charger); return; }
         charger = null; chargerDist = null;
-        chargerNote = "Looking…";
+        chargerNote = Lang.t("Looking…");
         StockNavi.requestCharger(this);
         hub.invalidate();
         handler.postDelayed(new Runnable() {
             @Override public void run() {
-                if (charger == null) { chargerNote = "No answer. Tap to try again."; hub.invalidate(); }
+                if (charger == null) { chargerNote = Lang.t("No answer. Tap to try again."); hub.invalidate(); }
             }
         }, 6000);
     }
@@ -118,11 +119,11 @@ public final class MainActivity extends Activity {
     private void mapMenu() {
         final List<String> labels = new ArrayList<String>();
         final List<Runnable> acts = new ArrayList<Runnable>();
-        if (guiding()) { labels.add("Cancel Route"); acts.add(new Runnable() { @Override public void run() { cancel(); } }); }
-        labels.add("Current Position"); acts.add(stock("ACTION_NAVI_CURRENTPOS"));
-        labels.add("Navigation Menu"); acts.add(stock("ACTION_NAVI_MENU"));
-        labels.add("Map Settings"); acts.add(stock("ACTION_NAVI_SETUP"));
-        new Popup(this, "Map", "These open the navigation app's own screens")
+        if (guiding()) { labels.add(Lang.t("Cancel Route")); acts.add(new Runnable() { @Override public void run() { cancel(); } }); }
+        labels.add(Lang.t("Current Position")); acts.add(stock("ACTION_NAVI_CURRENTPOS"));
+        labels.add(Lang.t("Navigation Menu")); acts.add(stock("ACTION_NAVI_MENU"));
+        labels.add(Lang.t("Map Settings")); acts.add(stock("ACTION_NAVI_SETUP"));
+        new Popup(this, Lang.t("Map"), Lang.t("These open the navigation app's own screens"))
                 .options(labels.toArray(new String[labels.size()]), -1, new Popup.Pick() {
                     @Override public void onPick(int i) { acts.get(i).run(); }
                 }).show();
@@ -134,7 +135,7 @@ public final class MainActivity extends Activity {
 
     private void cancel() {
         StockNavi.cancelRoute(this);
-        dev.ccnc.common.Notice.show(this, "Route Cancelled");
+        dev.ccnc.common.Notice.show(this, Lang.t("Route Cancelled"));
     }
 
     // ---- the page ----
@@ -161,34 +162,35 @@ public final class MainActivity extends Activity {
             final float top = 24f + oy, low = 259f + oy;
 
             String mapSub = null;
-            if (guiding() && destination != null) mapSub = "To " + destination.title();
-            else if (guiding()) mapSub = "Guidance on";
-            tile(c, 60f, top, 460f, 440f, "navi", "Map", mapSub,
+            if (guiding() && destination != null) mapSub = String.format(Lang.t("To %1$s"), destination.title());
+            else if (guiding()) mapSub = Lang.t("Guidance on");
+            tile(c, 60f, top, 460f, 440f, "navi", Lang.t("Map"), mapSub,
                     new Runnable() { @Override public void run() { StockNavi.openMap(MainActivity.this, "NAVI_SHORTCUT"); } },
                     new Runnable() { @Override public void run() { mapMenu(); } }, true);
             if (guiding()) { // a Cancel Route pill in the Map tile's top right
                 float pw = 190, ph = 56, pl = mx(60f + 460f - pw - 24f, pw), pt = top + 32f;
                 int i = box(pl, pt, pw, ph, new Runnable() { @Override public void run() { cancel(); } }, null);
                 card(c, pl, pt, pw, ph, ph / 2f, isDown(i), Palette.alpha(0xFFE5484D, 0x66));
-                txtMid(c, "Cancel Route", pl + pw / 2f, pt + ph / 2f, 22, Palette.TEXT, Fonts.SEMIBOLD, Paint.Align.CENTER, pw - 16);
+                txtMid(c, Lang.t("Cancel Route"), pl + pw / 2f, pt + ph / 2f, 22, Palette.TEXT, Fonts.SEMIBOLD, Paint.Align.CENTER, pw - 16);
             }
 
-            tile(c, 550f, top, 400f, 205f, "navi_search", "Search", null,
+            tile(c, 550f, top, 400f, 205f, "navi_search", Lang.t("Search"), null,
                     new Runnable() { @Override public void run() { search(SearchActivity.TAB_RECENT); } }, null, false);
-            tile(c, 550f, low, 400f, 205f, "*star", "Saved Places", null,
+            tile(c, 550f, low, 400f, 205f, "*star", Lang.t("Saved Places"), null,
                     new Runnable() { @Override public void run() { search(SearchActivity.TAB_FAVORITES); } }, null, false);
 
-            tile(c, 980f, top, 400f, 205f, "navi_home", "Home", home != null ? home.subtitle().isEmpty() ? home.title() : home.subtitle() : "Not Set",
-                    new Runnable() { @Override public void run() { goSaved(home, "Home"); } },
+            tile(c, 980f, top, 400f, 205f, "navi_home", Lang.t("Home"), home != null ? home.subtitle().isEmpty() ? home.title() : home.subtitle() : Lang.t("Not Set"),
+                    new Runnable() { @Override public void run() { goSaved(home, "Home isn't set: hold a place and choose Set as Home"); } },
                     new Runnable() { @Override public void run() { search(SearchActivity.TAB_RECENT); } }, false);
-            tile(c, 980f, low, 400f, 205f, "navi_office", "Work", work != null ? work.subtitle().isEmpty() ? work.title() : work.subtitle() : "Not Set",
-                    new Runnable() { @Override public void run() { goSaved(work, "Work"); } },
+            tile(c, 980f, low, 400f, 205f, "navi_office", Lang.t("Work"), work != null ? work.subtitle().isEmpty() ? work.title() : work.subtitle() : Lang.t("Not Set"),
+                    new Runnable() { @Override public void run() { goSaved(work, "Work isn't set: hold a place and choose Set as Work"); } },
                     new Runnable() { @Override public void run() { search(SearchActivity.TAB_RECENT); } }, false);
 
-            tile(c, 1410f, top, 450f, 205f, "navi_poi", "Categories", null,
+            tile(c, 1410f, top, 450f, 205f, "navi_poi", Lang.t("Categories"), null,
                     new Runnable() { @Override public void run() { startActivity(new Intent(MainActivity.this, CategoriesActivity.class)); } }, null, false);
-            String title = charger != null && !charger.name.isEmpty() ? charger.name : "Charging Station";
-            String sub = chargerNote != null ? chargerNote : chargerDist != null ? chargerDist + " · Tap to Go" : charger != null ? "Tap to Go" : "Find the Nearest";
+            String title = charger != null && !charger.name.isEmpty() ? charger.name : Lang.t("Charging Station");
+            String go = Lang.t("Tap to Go");
+            String sub = chargerNote != null ? chargerNote : chargerDist != null ? chargerDist + " · " + go : charger != null ? go : Lang.t("Find the Nearest");
             tile(c, 1410f, low, 450f, 205f, "navi_station", title, sub,
                     new Runnable() { @Override public void run() { findCharger(); } }, null, false);
         }

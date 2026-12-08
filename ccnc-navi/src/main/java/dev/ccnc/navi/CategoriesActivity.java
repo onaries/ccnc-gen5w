@@ -16,6 +16,7 @@ import android.widget.LinearLayout;
 import dev.ccnc.common.Bg;
 import dev.ccnc.common.Chrome;
 import dev.ccnc.common.Fonts;
+import dev.ccnc.common.Lang;
 import dev.ccnc.common.Palette;
 
 /**
@@ -66,7 +67,7 @@ public final class CategoriesActivity extends Activity {
         LinearLayout content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
         root.addView(content, new FrameLayout.LayoutParams(-1, -1));
-        content.addView(Chrome.topBar(this, "Categories"));
+        content.addView(Chrome.topBar(this, Lang.t("Categories")));
         grid = new Grid(this);
         content.addView(grid, new LinearLayout.LayoutParams(-1, 0, 1f));
         setContentView(root);
@@ -93,12 +94,12 @@ public final class CategoriesActivity extends Activity {
 
     private void chargers() {
         if (charger != null && charger.valid()) { StockNavi.route(this, charger); return; }
-        charger = null; chargerDist = null; chargerNote = "Looking…";
+        charger = null; chargerDist = null; chargerNote = Lang.t("Looking…");
         StockNavi.requestCharger(this);
         grid.invalidate();
         handler.postDelayed(new Runnable() {
             @Override public void run() {
-                if (charger == null) { chargerNote = "No answer. Tap to try again."; grid.invalidate(); }
+                if (charger == null) { chargerNote = Lang.t("No answer. Tap to try again."); grid.invalidate(); }
             }
         }, 6000);
     }
@@ -113,10 +114,13 @@ public final class CategoriesActivity extends Activity {
             for (int i = 0; i < CATS.length; i++) {
                 final int idx = i;
                 float l = mx(side + (i % cols) * (w + gap), w), t = top + (i / cols) * (h + gap);
-                String title = CATS[i][0], sub = null;
+                String title = Lang.t(CATS[i][0]), sub = null;
                 if (i == 0) {
-                    if (charger != null) { title = charger.name.isEmpty() ? "Charging Station" : charger.name; sub = chargerDist != null ? chargerDist + " · Tap to Go" : "Tap to Go"; }
-                    else sub = chargerNote != null ? chargerNote : "Nearest One";
+                    if (charger != null) {
+                        title = charger.name.isEmpty() ? Lang.t("Charging Station") : charger.name;
+                        String go = Lang.t("Tap to Go");
+                        sub = chargerDist != null ? chargerDist + " · " + go : go;
+                    } else sub = chargerNote != null ? chargerNote : Lang.t("Nearest One");
                 }
                 int b = box(l, t, w, h, new Runnable() { @Override public void run() { tap(idx); } }, null);
                 card(c, l, t, w, h, 20, isDown(b), i == 0 && charger != null ? Palette.CARD_HIGHLIGHT : Palette.CARD);

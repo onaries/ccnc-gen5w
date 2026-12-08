@@ -11,6 +11,9 @@ import android.net.Uri;
 import android.os.SystemClock;
 import android.util.Log;
 
+import dev.ccnc.common.Lang;
+import dev.ccnc.common.WeatherLabels;
+
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
@@ -67,7 +70,12 @@ final class WeatherClient {
     }
 
     /** Last weather we showed (kept across restarts), or null. */
-    String cached() { return prefs.getString("weather", null); }
+    String cached() {
+        String raw = prefs.getString("weather", null);
+        if (!Lang.korean()) return raw;
+        String[] d = details();
+        return d[0].isEmpty() && d[1].isEmpty() ? raw : subtitle(d[0], d[1]);
+    }
 
     /**
      * Artwork for the last weather: the condition's ccNC icon, night variant when the service says it's night
@@ -85,8 +93,17 @@ final class WeatherClient {
 
     /** Last weather as {condition, temperature, place}; empty strings for parts not known. */
     String[] details() {
-        return new String[]{prefs.getString("weather_cond", ""), prefs.getString("weather_temp", ""),
+        return new String[]{displayCondition(prefs), prefs.getString("weather_temp", ""),
                 prefs.getString("weather_place", "")};
+    }
+
+    static String displayCondition(SharedPreferences prefs) {
+        return WeatherLabels.condition(prefs.getInt("weather_code", 0), prefs.getString("weather_cond", ""));
+    }
+
+    private static String subtitle(String condition, String temp) {
+        if (condition == null || condition.isEmpty()) return temp == null ? "" : temp;
+        return temp == null || temp.isEmpty() ? condition : condition + '\n' + temp;
     }
 
     void start() {
@@ -139,14 +156,8 @@ final class WeatherClient {
             String temp = formatTemp(celsius);
             Log.i(TAG, "weather: code=" + code + " (" + condition + ") dayNight=" + dayNight + " value=" + celsius + "C place=" + place);
 
-            StringBuilder sb = new StringBuilder();
-            if (condition != null && !condition.isEmpty()) sb.append(condition);
-            if (temp != null) {
-                if (sb.length() > 0) sb.append('\n');
-                sb.append(temp);
-            }
-            if (sb.length() == 0) return;
-            String subtitle = sb.toString();
+            String subtitle = subtitle(condition, temp);
+            if (subtitle.isEmpty()) return;
             prefs.edit().putString("weather", subtitle)
                     .putString("weather_cond", condition == null ? "" : condition)
                     .putString("weather_temp", temp == null ? "" : temp)
@@ -154,7 +165,7 @@ final class WeatherClient {
                     .putInt("weather_code", code)
                     .putInt("weather_daynight", dayNight)
                     .apply();
-            listener.onWeather(subtitle);
+            listener.onWeather(cached());
         } catch (Throwable t) {
             // Different firmware, missing classes, or a changed parcel: keep the card without weather.
             Log.w(TAG, "weather: could not read update", t);

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome_night">편안한 밤 되세요</string>
+    <string name="welcome_morning">좋은 아침이에요</string>
+    <string name="welcome_afternoon">좋은 오후예요</string>
+    <string name="welcome_evening">좋은 저녁이에요</string>
+    <string name="welcome_named_greeting">%2$s님, %1$s</string>
+</resources>
